@@ -4,9 +4,59 @@
 
 **▶ 遊ぶ: https://ta2ya225.github.io/crazy-matsushima/**
 
+## PV（1分7秒・音が出ます）
+
+[![松島海戦 PVを再生する](media/pv_thumb.jpg)](https://ta2ya225.github.io/crazy-matsushima/media/pv.mp4)
+
+画像を押すと再生します（約40MB）。
+
+## 遊び方
+
 - PC専用です。Chrome または Edge の新しい版と、マウスを使ってください
 - インストールは不要です。最初の読み込みは約15MBあります
 - 音が出ます。操作方法はタイトル画面にあります
 - 古い版が表示されるときは Ctrl + F5 で読み込み直してください
 
-3D描画に [three.js](https://threejs.org/)（MIT License）を使っています。海戦の曲は「勇敢なる水兵」（奥好義 作曲）を独自に編曲したものです。宇宙戦と「2194年の松島、海へ」の曲は行進曲「軍艦」（瀬戸口藤吉 作曲）で、[海上自衛隊東京音楽隊の公開音源](https://www.mod.go.jp/msdf/tokyoband/gunkan-3.html)を加工して使っています。
+## 画面写真
+
+<table>
+<tr>
+<td width="50%"><a href="media/02_launch.jpg"><img src="media/02_launch.jpg" alt="打ち上げ" width="100%"></a></td>
+<td width="50%"><a href="media/03_space.jpg"><img src="media/03_space.jpg" alt="宇宙戦" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="media/04_novgorod.jpg"><img src="media/04_novgorod.jpg" alt="円形砲艦ノヴゴロド" width="100%"></a></td>
+<td width="50%"><a href="media/06_dingyuan.jpg"><img src="media/06_dingyuan.jpg" alt="定遠" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="media/05_reentry.jpg"><img src="media/05_reentry.jpg" alt="大気圏再突入" width="100%"></a></td>
+<td width="50%"><a href="media/sea1.jpg"><img src="media/sea1.jpg" alt="夕暮れの砲戦" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="media/sea2.jpg"><img src="media/sea2.jpg" alt="敵艦の爆沈" width="100%"></a></td>
+<td width="50%"><a href="media/sea3.jpg"><img src="media/sea3.jpg" alt="海の光線砲" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="media/sea4.jpg"><img src="media/sea4.jpg" alt="体当たり" width="100%"></a></td>
+<td width="50%"><a href="media/rocket4.jpg"><img src="media/rocket4.jpg" alt="発進" width="100%"></a></td>
+</tr>
+</table>
+
+### ロケットにつながれた松島
+
+<table>
+<tr>
+<td width="50%"><a href="media/rocket1.jpg"><img src="media/rocket1.jpg" alt="ロケットとのつなぎ目" width="100%"></a></td>
+<td width="50%"><a href="media/rocket2.jpg"><img src="media/rocket2.jpg" alt="打ち上げ前の全体" width="100%"></a></td>
+</tr>
+<tr>
+<td width="50%"><a href="media/rocket3.jpg"><img src="media/rocket3.jpg" alt="艦橋から真下を見る" width="100%"></a></td>
+<td width="50%"><a href="media/rocket5.jpg"><img src="media/rocket5.jpg" alt="縦長の全体" width="100%"></a></td>
+</tr>
+</table>
+
+画面写真とPVは、ゲームの3Dモデルで撮影しています。一部は撮影用に視点や敵艦の配置を決めています。
+
+## 使っているもの
+
+3D描画に [three.js](https://threejs.org/)（MIT License）を使っています。海戦の曲は「勇敢なる水兵」（奥好義 作曲）を独自に編曲したものです。宇宙戦と「2194年の松島、海へ」、PVの曲は行進曲「軍艦」（瀬戸口藤吉 作曲）で、[海上自衛隊東京音楽隊の公開音源](https://www.mod.go.jp/msdf/tokyoband/gunkan-3.html)を加工して使っています。
