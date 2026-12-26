@@ -55389,10 +55389,11 @@ const SPC={ // 調整用の数値
   vmin:70,vmax:270,vboost:640,turn:1.15,             // 速度[m/s]・旋回[rad/s]
   sec:{rate:8,v:2100,range:3000,dmg:1.0,spread:.0035,fore:1.66,aft:-1.05,el:1.05}, // 12cmビーム: 1門の毎秒発射数。foreは真横から艦首側へ95度(射角改善済み)
   main:{dur:5,charge:.9,reload:14,dps:150,range:7000,slew:1.5,slewOn:.75},            // 32cm: 5秒照射
-  torp:{n:3,reload:12,v:430,turn:.75,dmg:150},sm6:{n:24,reload:12,v:700,turn:3.0,dmg:7},em:{n:10,v:600,turn:2.6,dmg:4},
+  torp:{n:3,reload:12,v:430,turn:.75,dmg:150},sm6:{n:24,reload:12,v:700,turn:3.0,dmg:7},em:{n:7,v:600,turn:2.6,dmg:4},
   icept:{bolt:[.3,.14],ciws:[.22,.2]},                 // 誘導弾の迎撃の効き目 [自艦,敵艦]: bolt=12cm弾1発が削る耐久(誘導弾は2)、ciws=対空レーザーの撃墜率
   diff:{easy:{w:[1,2,3],gap:1.3,pdmg:.24},mid:{},hard:{}}, // 宇宙戦だけの難易度: w=各波の敵数 gap=敵の攻撃間隔の倍率
-  lockMax:4,lockAng:.75,lockR:3600,shield:120,hull:300,guard:.56,emain:.5,shWait:3,shRate:8};              // guard: 自艦が受ける損害の倍率
+  lockMax:4,lockAng:.75,lockR:3600,shield:120,hull:450,eshield:120,ehull:300,guard:.56,emain:.5,shWait:2,shRate:18,eWait:3,eRate:4}; // shield/hull/shWait/shRate=松島の力場・船体・回復までの秒・毎秒の回復、e付き=敵
+  // guard: 自艦が受ける損害の倍率
 const QFIX=new THREE.Quaternion().setFromAxisAngle(V3(0,1,0),Math.PI/2);
 const vF=q=>V3(1,0,0).applyQuaternion(q),vU=q=>V3(0,1,0).applyQuaternion(q);
 let SP=null,SPACE=null,RAID=null;
@@ -55416,7 +55417,7 @@ function spaceKit(g,s){ // 宇宙用の追加装備
   // 近接光線砲 4基
   s.ciws=[];s.cg=[];for(const[x,y,z]of[[27,7,4.5],[27,7,-4.5],[-34,4.3,3],[-34,4.3,-3]]){add(C(.75,.95,.9),M.d,x,y+.45,z);const h=new THREE.Group();h.position.set(x,y+1.35,z);g.add(h);const n=[add(new THREE.SphereGeometry(.72,18,12),M.p,0,0,0),add(C(.17,.2,2,10),M.k,1.3,0,.2,-Math.PI/2),add(C(.17,.2,2,10),M.k,1.3,0,-.2,-Math.PI/2),add(new THREE.SphereGeometry(.2,10,8),M.y||(M.y=new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.2,.3)})),.45,.55,0)];h.add(...n);h.quaternion.setFromAxisAngle(V3(0,1,0),x>0?-Math.sign(z)*.6:-Math.sign(z)*2.4);s.cg.push(h);s.ciws.push(V3(x,y+1.35,z));}}
 let SUID=0;
-class SShip{constructor(team,pos,q,name){const sc=SP.scene;Object.assign(this,{space:1,id:SUID++,team,name,pos:pos.clone(),q:q.clone(),vel:vF(q).multiplyScalar(160),w:0,thr:.6,boost:100,boosting:false,shield:SPC.shield,hull:SPC.hull,shT:9,alive:true,dieT:0,main:false,
+class SShip{constructor(team,pos,q,name){const sc=SP.scene;Object.assign(this,{space:1,id:SUID++,team,name,pos:pos.clone(),q:q.clone(),vel:vF(q).multiplyScalar(160),w:0,thr:.6,boost:100,boosting:false,shield:team?SPC.eshield:SPC.shield,hull:team?SPC.ehull:SPC.hull,smax:team?SPC.eshield:SPC.shield,hmax:team?SPC.ehull:SPC.hull,shT:9,alive:true,dieT:0,main:false,
       turret:{yaw:Math.PI,pitch:0,on:false},beamT:0,chg:0,rl:0,torpRl:0,smRl:0,ciwsRl:0,secT:0,locks:[],qT:q.clone(),stats:{dmg:0,kills:0,shot:0,sec:0,secHit:0},aim:pos.clone(),hitT:0});
     this.build(sc,team);
     this.gy=this.secList.map(()=>[0,0]);const pc=PAL[team?'e':'p'];this.pc=pc;this.beam=new Beam(sc,pc.main,15);this.plume=this.noz.map(()=>new Beam(sc,team?[3,1.3,6]:[.7,2.2,6.5],3,1));for(const T of this.thr4){T.b=T.n.map(()=>new Beam(sc,pc.jet,1,1));if(!team)T.tr=new Trail(sc,pc.trail,.8);}this.mtr=[0,1].map(()=>new Trail(sc,pc.trail,team?1.5:1.1,team?60:84));this.laser=this.ciws.map(()=>({b:new Beam(sc,[7,5,.5],.55),t:0,a:V3(),d:V3(1,0,0),L:1}));
@@ -55436,7 +55437,7 @@ class SShip{constructor(team,pos,q,name){const sc=SP.scene;Object.assign(this,{s
       this.steer(dt,this.qT,(pose?(this.isPlayer?3.2:2.1):S.turn*(this.boosting?.75:1))*(this.isPlayer?1:.72)*(this.trn||1));
       const sp=this.boosting?S.vboost:lerp(S.vmin,S.vmax,this.thr);if(!pose){const t=vF(this.q).multiplyScalar(sp);this.vel.lerp(t,1-Math.exp(-dt*(this.boosting?2.6:1.7)));}
       this.boost=clamp(this.boost+(this.boosting?-26:11)*dt,0,100);
-      this.shT+=dt;this.reg=this.shT>S.shWait&&this.shield<S.shield;if(this.reg){if(this.isPlayer&&!this.regF)SP.say('力場、回復始め');this.shield=Math.min(S.shield,this.shield+dt*S.shRate*(this.isPlayer?1:.5));}this.regF=this.reg;
+      this.shT+=dt;this.reg=this.shT>(this.isPlayer?S.shWait:S.eWait)&&this.shield<this.smax;if(this.reg){if(this.isPlayer&&!this.regF)SP.say('力場、回復始め');this.shield=Math.min(this.smax,this.shield+dt*(this.isPlayer?S.shRate:S.eRate));}this.regF=this.reg;
     }else{this.dieT+=dt;this.q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dt*.35*this.tum,dt*.12,dt*.2*this.tum)));this.vel.multiplyScalar(1-dt*.12);
       if(Math.random()<dt*9){const p=this.W(V3(rand(-40,40),rand(0,8),rand(-5,5)));fx.hit(p,Math.random()<.35);}
       if(this.dieT>4.2&&!this.dead){this.dead=true;const p=this.pos;fx.boom(p);fx.boom(this.W(V3(25,3,0)));SP.ring(p);this.isPlayer?SND.boom(p):SND.kill(p,true);SP.flash=Math.max(SP.flash,clamp(260/(p.distanceTo(GAME.cam.position)+200),0,.5));GAME.shake=Math.max(GAME.shake,clamp(900/(p.distanceTo(GAME.cam.position)+200),0,1.4));}}
@@ -55542,7 +55543,7 @@ class Space{
     if(p.pos.length()>7500){GAME.note('戦域を離れている — 引き返せ','#ffcf6a');if(p.pos.length()>8600)p.pos.multiplyScalar(1-dt*.05);}
     this.ships=S.filter(s=>{if(s.dead&&!s.isPlayer){s.remove();return false;}return true;});
     this.holes=this.holes.filter(h=>h.update(dt)||(h.dispose(),false));for(const r of this.rings){r.t+=dt;r.m.scale.setScalar(20+r.t*330);r.m.material.opacity=Math.max(0,1-r.t/1.4);if(r.t>1.4)this.scene.remove(r.m);}this.rings=this.rings.filter(r=>r.t<=1.4);
-    if(GAME.state=='play'&&!GAME.result){const en=this.ships.filter(s=>s.team&&s.alive).length;if(!p.alive)GAME.result={win:false,t:5.5};else if(!en){if(this.wave<this.waves.length){this.waveT-=dt;if(this.waveT<0){this.waveT=4.5;p.shield=SPC.shield;p.hull=Math.min(SPC.hull,p.hull+60);this.spawn();}}else GAME.result={win:true,t:6};}}else if(GAME.state=='play'&&(GAME.result.t-=dt)<0)showResult();
+    if(GAME.state=='play'&&!GAME.result){const en=this.ships.filter(s=>s.team&&s.alive).length;if(!p.alive)GAME.result={win:false,t:5.5};else if(!en){if(this.wave<this.waves.length){this.waveT-=dt;if(this.waveT<0){this.waveT=4.5;p.shield=SPC.shield;p.hull=Math.min(SPC.hull,p.hull+90);this.spawn();}}else GAME.result={win:true,t:6};}}else if(GAME.state=='play'&&(GAME.result.t-=dt)<0)showResult();
     for(const L of['log','msgs']){for(const m of GAME[L])m.t-=dt;GAME[L]=GAME[L].filter(m=>m.t>0);}GAME.hurt=Math.max(0,GAME.hurt-dt*.9);if(GAME.banner&&(GAME.banner.t-=dt)<0)GAME.banner=null;this.flash=Math.max(0,this.flash-dt*.7);
     if(SND.eng&&SND.ctx){SND.eng.v.gain.value=.1+(p.boosting?.5:.16*p.thr);SND.eng.q.frequency.value=p.boosting?260:110;SND.sea.v.gain.value=0;}}
   stepBolts(dt){const S=SPC.sec;for(const b of this.bolts){const a=b.p.clone();b.p.addScaledVector(b.v,dt);b.t+=dt;const l=b.v.length()*dt,d=b.v.clone().normalize();
@@ -56127,7 +56128,7 @@ class TShip extends SShip{
     if(this.hull-a<=0&&this.shield<=0)for(const s of SP.ships)if(s.team&&s!=this&&s.alive){s.warp=null;s.shield=0;s.hurt(9e3,s.pos,null,'');}   // 旗艦の誘爆に護衛も巻き込まれる
     super.hurt(a,p,from,kind);if(!this.alive){GAME.big('定遠、沈黙','乗員全員気絶　北洋水師、旗艦を失う','#ffd24a');}}
   // 後半戦: 力場を張り直し、護衛を呼ぶ
-  rage(){this.phase=2;this.shield=this.smax*.6;this.iv=1.5;this.sv.flash();fx.boom(this.W(V3(-4,9,0)));fx.boom(this.W(V3(20,6,5)));SND.kill(this.pos,false);SP.flash=.3;GAME.shake=1;GAME.big('定遠、いまだ健在','力場再展開　潜遠、再び集結',ENC);PENDING.push({t:1.6,f:()=>this.alive&&SP.reform(this)});this.ai.gT=2.4;this.ai.mT=4;}
+  rage(){this.phase=2;this.shield=this.smax*.6;this.iv=1.5;this.sv.flash();fx.boom(this.W(V3(-4,9,0)));fx.boom(this.W(V3(20,6,5)));SND.kill(this.pos,false);SP.flash=.3;GAME.shake=1;GAME.big('定遠、いまだ健在',(SC.re[GAME.opt.diff]||0)>this.ring.live().length?'力場再展開　潜遠、再び集結':'力場再展開',ENC);PENDING.push({t:1.6,f:()=>this.alive&&SP.reform(this)});this.ai.gT=2.4;this.ai.mT=4;}
   secondary(dt,fire){const q=player;this.endAim(q.pos,dt);this.secT-=dt;if(this.secT>0)return;const thr=SP.mis.filter(m=>m.o.team!=this.team&&!m.up&&m.p.distanceTo(this.pos)<700);if(!fire&&!thr.length){this.secT=.1;return;}this.secT=.13;
     const i=this.si=((this.si||0)+1)%8,big=i<2,e=this.end[i];if(big&&!e.on)return;const o=big?this.W(e.piv.clone().add(V3(Math.cos(e.yaw)*e.L,0,-Math.sin(e.yaw)*e.L))):this.W(this.tops[i-2]),k=!big&&thr.length?thr[i%thr.length]:null,tp=k?k.p:q.W(V3(rand(-28,28),3,0)),tv=k?k.v:q.vel;if(!k&&!fire)return;
     let t=tp.distanceTo(o)/SPC.sec.v;const P=V3();for(let j=0;j<3;j++){P.copy(tp).addScaledVector(tv,t);t=P.distanceTo(o)/SPC.sec.v;}const n=big?3:1;for(let j=0;j<n;j++){const d=P.clone().sub(o).normalize();d.x+=gauss()*.009;d.y+=gauss()*.009;d.z+=gauss()*.009;d.normalize();SP.bolts.push({p:o.clone(),v:d.multiplyScalar(SPC.sec.v),t:0,o:this,j:rand(.6)});this.stats.sec++;}
@@ -56155,7 +56156,7 @@ Object.assign(Space.prototype,{
     if(!GAME.test||GAME.opt.movie){h.dispose();this.holes.pop();this.mv=new Arrival(s);return;}
     bgm('sui');SND.warn();this.say('巨大な空間の裂け目。これまでのものとは違う',3);PENDING.push({t:2.4,f:()=>SND.warp()},{t:3.7,f:()=>{SND.boom(player.pos);GAME.shake=1;GAME.big('決 戦','北洋水師旗艦「定遠」','#ffd24a');this.say('敵旗艦、定遠',3,'#ffd24a');}});},
   // 後半: 潜遠を呼び戻して輪を組み直す
-  reform(b){const n=(SC.re[GAME.opt.diff]||4)-b.ring.live().length;let c=0;const f=vF(b.q),h=b.pos.clone().addScaledVector(vU(b.q),260);if(n<1)return;const w=new Warp(this.scene,h,f,95);w.t=-.1;this.holes.push(w);SND.warp();for(let k=0;k<SC.n&&c<n;k++){if(b.ring.S.some(s=>s.k==k&&s.alive))continue;const u=new USub(b.ring,k);u.born(h,f,1.2+c*.3);this.ships.push(u);c++;}},
+  reform(b){const n=(SC.re[GAME.opt.diff]||0)-b.ring.live().length;let c=0;const f=vF(b.q),h=b.pos.clone().addScaledVector(vU(b.q),260);if(n<1)return;const w=new Warp(this.scene,h,f,95);w.t=-.1;this.holes.push(w);SND.warp();for(let k=0;k<SC.n&&c<n;k++){if(b.ring.S.some(s=>s.k==k&&s.alive))continue;const u=new USub(b.ring,k);u.born(h,f,1.2+c*.3);this.ships.push(u);c++;}},
   // 画面上の体力
   bossBar(){const s=this.boss;if(!s||s.warp||(!s.alive&&s.dead)||(GAME.banner&&GAME.banner.t>0))return;const W=innerWidth,w=Math.min(560,W*.42),x=W/2-w/2,y=104;X.fillStyle='rgba(8,12,18,.62)';X.fillRect(x-12,y-21,w+24,50);txt('北洋水師旗艦　定遠',x,y-5,{s:14,w:800,c:'#ffd24a'});txt((s.pos.distanceTo(player.pos)/1000).toFixed(2)+' km',x+w,y-5,{s:12,a:'right'});
     X.fillStyle='rgba(238,233,220,.16)';X.fillRect(x,y+2,w,5);X.fillRect(x,y+10,w,11);X.fillStyle='#cf9bff';X.fillRect(x,y+2,w*clamp(s.shield/s.smax,0,1),5);X.fillStyle=s.phase>1?'#ff6a4a':'#ffd24a';X.fillRect(x,y+10,w*clamp(s.hull/s.hmax,0,1),11);X.fillStyle='rgba(0,0,0,.7)';X.fillRect(x+w/2-1,y+10,2,11);
@@ -56184,12 +56185,12 @@ Object.assign(Raid.prototype,{
   hole(s){const f=V3(Math.cos(s.th),0,-Math.sin(s.th)),h=new Warp(scene,V3(s.x,24,s.z).addScaledVector(f,60),f,210);this.holes.push(h);s.warp={t:0};s.g.visible=false;SND.warp();},
   spawnBoss(){if(!player.alive||GAME.result)return;const q=this.bossAt(),s=new RTeien(q.x,q.z,q.th,Math.min(.92,GAME.diff.sk+.25));this.boss=s;s.misT=7;s.ring=new SeaRing(s);this.hole(s);this.ships.push(s);for(let i=0;i<SC.n;i++)this.ships.push(new USea(s.ring,i));bgm('sui');SND.warn();GAME.big('決 戦','北洋水師旗艦「定遠」','#ffd24a');},
   bossCome(s){const q=this.bossAt();Object.assign(s,{x:q.x,z:q.z,th:q.th});this.hole(s);this.say('定遠、追ってくる',1,'#ffd24a');},
-  bossSunk(s){for(const u of s.ring.live())u.lose('旗艦に殉ず',null,true);this.nextBoss=player.stats.kills+TC.sea.next;this.bossUp=false;this.boss=null;player.hull=Math.min(SPC.hull,player.hull+150);this.flash=.4;GAME.shake=1.5;bgm('gun');SND.bell();GAME.big('定遠、撃沈',s.cause+'　乗員全員気絶','#ffd24a');this.say('敵旗艦、轟沈。応急修理急げ',3);},
+  bossSunk(s){for(const u of s.ring.live())u.lose('旗艦に殉ず',null,true);this.nextBoss=player.stats.kills+TC.sea.next;this.bossUp=false;this.boss=null;player.hull=Math.min(SPC.hull,player.hull+220);this.flash=.4;GAME.shake=1.5;bgm('gun');SND.bell();GAME.big('定遠、撃沈',s.cause+'　乗員全員気絶','#ffd24a');this.say('敵旗艦、轟沈。応急修理急げ',3);},
   ramBoss(s,dx,dz,d,v,dt){const p=player,k=dt*150/(d||1);p.pos.x-=dx*k;p.pos.z-=dz*k;if(v>RC.ram&&s.ramT<=0){s.ramT=1.5;const q=s.W(V3(clamp(s.L(p.pos).x,-40,40),3,Math.sign(s.L(p.pos).z)*8));s.hurt(TC.sea.ram,q,p,'ram');p.hurt(16,q,null,'ram');const n=V3(-dx,0,-dz).normalize(),c=p.vel.dot(n);if(c<0)p.vel.addScaledVector(n,-c*1.5);p.vel.multiplyScalar(.7);GAME.shake=1.7;this.flash=Math.max(this.flash,.16);this.slow=.35;fx.boom(q);SND.burst(q,{f:3800,fe:.12,d:1.8,v:3,sub:50,big:1,min:.9,duck:[.25,.6]});for(let i=0;i<4;i++)fx.splash(q.x+gauss()*20,q.z+gauss()*20,true);if(s.alive)this.say('衝角命中。定遠、びくともせず',2);}}
 });
 
 // ===== 潜遠(U45改造): 定遠の周りを回る5隻。身をていして弾を受け、誘導弾を撃つ =====
-const SC={n:5,R:60,w:.9,shield:100,hull:130,vol:[13,18],dm:.3,re:{easy:3,mid:4,hard:5},   // 数・回転の半径・回る速さ[rad/s]・1隻の力場と船体・1隻が1回に撃つ誘導弾[前半,後半]・1発の威力の倍率・後半に補充して何隻にするか
+const SC={n:5,R:60,w:.9,shield:100,hull:130,vol:[6,8],dm:.3,re:{easy:0,mid:2,hard:3},   // 数・回転の半径・回る速さ[rad/s]・1隻の力場と船体・1隻が1回に撃つ誘導弾[前半,後半]・1発の威力の倍率・後半に補充して何隻にするか(0=復活なし)
   sea:{R:150,w:.30,hull:150}};
 let UGEO=null;
 function loadSenen(meta,bin){const k=TGEO;loadTeien(meta,bin);UGEO=TGEO;TGEO=k;}
