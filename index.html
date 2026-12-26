@@ -55709,7 +55709,7 @@ Object.assign(Space.prototype,{
 // ===== 打ち上げムービー: 中心の1段目＋補助噴進器(テポドン)4本。ソユーズ式の十字分離のあと、そのまま開戦 =====
 // 座標は艦ローカルと同じ(+x=先端)。海の場面は scene、宇宙の場面は SP.scene に部品を移して撮る
 const LT={ign:4.9,lift:6.2,sp:12.6,sep:17,stg:22.3,fin:24.6,end:28.6}; // 場面の時刻[秒]
-const LV=260,BK=.42,BX=-152; // 宇宙での速さ、補助噴進器の縮尺と下端の位置
+const LV=260,BK=.42,BX=-152,BY=14; // 宇宙での速さ、補助噴進器の縮尺、下端の位置、1段目の軸からの距離
 const ez=(t,a,b)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);};
 const MLT=[[.7,'総員、何かに掴まれ'],[3.3,'補助噴進器、四基とも用意よし'],[5,'点火'],[6.7,'松島、発進'],[13.3,'大気圏離脱。艦内、異常なし'],[16.1,'補助噴進器、切り離せ'],[21.3,'第一段、切り離せ'],[23.7,'主機全開。両舷前進、一杯']];
 // ムービーの字幕と上下の帯
@@ -55750,7 +55750,7 @@ class Launch{
     // ---- 補助噴進器
     const bm=M({vertexColors:true,roughness:.5,metalness:.1});this.bo=[0,1,2,3].map(i=>{const g=new THREE.Group(),m=new THREE.Mesh(LGEO,bm);m.castShadow=m.receiveShadow=true;m.rotation.x=Math.PI/4;g.add(m);for(const[y,z]of[[1.4,1.4],[-1.4,1.4],[-1.4,-1.4],[1.4,-1.4]]){const b=cy(1.15,.5,-2.6,.2,bell,g,18,true);b.position.y=y;b.position.z=z;}
       const nt=this.num('一二三四'[i]);const d=new THREE.Mesh(new THREE.CylinderGeometry(7.86*BK,7.86*BK,9*BK,24,1,true,-.62,1.24),M({map:nt,transparent:true}));d.geometry.rotateZ(-Math.PI/2);d.position.x=75.5*BK;d.rotation.x=0;g.add(d);
-      const S=[];for(const[x,y]of[[8,-1],[8,1],[60,-1],[60,1]])S.push([V3(x,-2.4,y),V3(x+(x>30?2:0),-5.3,y*1.6),.28]);g.add(tubes(S,st)); // 1段目との支え(−y側が中心)
+      const S=[];for(const[x,y]of[[8,-1],[8,1],[60,-1],[60,1]])S.push([V3(x,-2.4,y),V3(x+(x>30?2:0),x>30?-4.4:-6.6,y*1.6),.28]);g.add(tubes(S,st)); // 1段目との支え(−y側が中心)
       g.userData.a=i*Math.PI/2+Math.PI/4;return g;});
     this.fl=[...this.bo.map(()=>new Beam(scene,[7,3.1,.9],5.2,1)),new Beam(scene,[7,3.4,1.1],10,1)];
     // ---- 洋上の発射台
@@ -55776,11 +55776,11 @@ class Launch{
     p.q.copy(q);p.qT.copy(q);p.w=0;p.update(0);p.flag.visible=this.t>LT.stg+1;const v=V3();
     // 1段目
     const c=this.core,k=Math.max(0,t-LT.stg);c.visible=k<4.2;c.position.copy(p.pos).add(v.set(-(6*k+13*k*k),-7*k*k,1.5*k).applyQuaternion(q));c.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(k*.12,k*k*.012,-k*k*.05)));c.updateMatrixWorld(true);
-    // 補助噴進器: 頭から外へ倒れ、十字を保ったまま回り、後ろへ離れる
-    const s=Math.max(0,t-LT.sep);if(s<=0)this.sq=q.clone();const th=s<=0?0:1.75*(1-Math.exp(-s*.95))*Math.min(1,s*1.4)+.16*s,out=s<=0?0:4*s+5.2*s*s*Math.exp(-s*.12),ba=s<=0?0:3.2*s*s,sp=.17*s*s*Math.exp(-s*.12);
+    // 補助噴進器: 尾を支点に頭から外へ倒れ(33*sin=尾が内側へ振れる分を外へ逃がす。確認は tools/sepcheck.js)、十字を保ったまま回り、後ろへ離れる
+    const s=Math.max(0,t-LT.sep);if(s<=0)this.sq=q.clone();const th=s<=0?0:1.75*(1-Math.exp(-s*.95))*Math.min(1,s*1.4)+.16*s,out=s<=0?0:33*Math.sin(Math.min(th,Math.PI/2))+2.5*s+3.6*s*s*Math.exp(-s*.12),ba=s<=0?0:3.2*s*s,sp=.17*s*s*Math.exp(-s*.12);
     this.bo.forEach((g,i)=>{g.visible=t<LT.stg+.2;const a=g.userData.a+sp,pv=30; // 重心まわりに回す
       const X=new THREE.Quaternion().setFromAxisAngle(V3(1,0,0),a),Z=new THREE.Quaternion().setFromAxisAngle(V3(0,0,1),th),lean=new THREE.Quaternion().setFromAxisAngle(V3(0,0,1),.012);
-      const w=V3(-pv,0,0).applyQuaternion(Z).add(V3(BX+pv-ba,12.4+out,0)).applyQuaternion(X);g.position.copy(p.pos).add(w.applyQuaternion(this.sq));g.quaternion.copy(this.sq).multiply(X).multiply(Z).multiply(lean);g.updateMatrixWorld(true);});}
+      const w=V3(-pv,0,0).applyQuaternion(Z).add(V3(BX+pv-ba,BY+out,0)).applyQuaternion(X);g.position.copy(p.pos).add(w.applyQuaternion(this.sq));g.quaternion.copy(this.sq).multiply(X).multiply(Z).multiply(lean);g.updateMatrixWorld(true);});}
   toSpace(){this.sea=false;const S=SP.scene;for(const o of[...this.parts,this.p.g,...this.fl.map(b=>b.m)])S.add(o);this.pad.visible=false;FXSEA.L=[];FX=SP.fx;FX.L=[];this.q.copy(QFIX);
     SKYU.uFog.value=0;SKYU.uHor.value.set(.10,.12,.17);SKYU.uSunCol.value.set(1,.94,.85);SKYU.uSun.value.copy(SPU.uSun.value);R.toneMappingExposure=1.05;}
   flames(dt){const t=this.t,b=t<LT.ign?0:ez(t,LT.ign,LT.ign+.5)*(1-ez(t,LT.sep-.25,LT.sep+.15)),c=(t<LT.ign?0:ez(t,LT.ign+.15,LT.ign+.7)*(1-ez(t,LT.stg-.9,LT.stg-.35))),v=V3(),d=V3(),f=1+(this.sea?0:.5),be=t>LT.sep-.6&&t<LT.stg;
@@ -55822,7 +55822,7 @@ class Launch{
     else if(t<8.6){k=(t-4.7)/3.9;a.set(206,lerp(27,20,k),-176);b.set(0,104+Math.max(0,P.y-189)*.95,0);f=lerp(50,56,k);sh=.5;} // 点火と上昇
     else if(t<LT.sp){k=(t-8.6)/(LT.sp-8.6);a.set(lerp(104,122,k),P.y+lerp(52,100,k),lerp(-84,-104,k));b.set(-6,P.y-lerp(34,42,k),4);f=62;sh=.55;} // 艦のわきから見下ろす
     else if(t<LT.sep-.6){k=(t-LT.sp)/(LT.sep-.6-LT.sp);a.set(lerp(128,88,k),lerp(14,40,k),lerp(-96,-122,k));b.set(0,-6,lerp(50,34,k));a.add(P);b.add(P);f=48;sh=.22;} // 前から。後ろに地球
-    else if(t<LT.stg-1.1){k=(t-LT.sep+.6)/(LT.stg-1.1-LT.sep+.6);a.set(lerp(52,30,k),lerp(38,24,k),lerp(320,440,k));b.set(0,0,lerp(90,120,k));a.add(P);b.add(P);f=52;sh=.12;} // 真後ろ寄り。十字の分離
+    else if(t<LT.stg-1.1){k=(t-LT.sep+.6)/(LT.stg-1.1-LT.sep+.6);a.set(lerp(52,30,k),lerp(38,24,k),lerp(320,440,k));b.set(0,lerp(6,10,k),lerp(90,120,k));a.add(P);b.add(P);f=60;sh=.12;} // 真後ろ寄り。十字の分離
     else if(t<LT.fin){k=(t-LT.stg+1.1)/(LT.fin-LT.stg+1.1);a.set(lerp(66,54,k),lerp(27,21,k),lerp(-74,-92,k));b.set(lerp(2,0,k),lerp(2,1,k),lerp(20,14,k));a.add(P);b.add(P);f=46;sh=.2;} // 斜め前から。1段目が艦の向こうへ離れていく
     else{k=ez(t,LT.fin,LT.end);const w=lerp(.85,-Math.PI/2+1e-4,k),r=lerp(92,172,k);a.set(Math.cos(w)*r,lerp(-10,43,k),-Math.sin(w)*r);b.set(0,4,0);a.add(P);b.add(P);f=lerp(50,58,k);q=k;sh=.12*(1-k);}
     C.position.copy(a);C.up.copy(up);C.lookAt(b);if(q!==null)C.quaternion.slerp(new THREE.Quaternion(),ez(q,.35,1));sh=(sh*(t>LT.ign?1:0)+(this.shk||0))*.0042;C.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(gauss()*sh,gauss()*sh,gauss()*sh)));C.fov=f;C.updateProjectionMatrix();C.updateMatrixWorld();FOVK=Math.tan(f*Math.PI/360)/.52;}
