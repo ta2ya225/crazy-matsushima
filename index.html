@@ -29,7 +29,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0 0 22px;font
 #bosses{left:0;top:0;bottom:0;width:min(430px,94vw);overflow:auto;padding:20px 28px 28px;display:flex;flex-direction:column;gap:14px}#blist{display:grid;grid-template-columns:1fr 1fr;gap:6px}#blist button{padding:10px 12px;text-align:left;background:rgba(238,233,220,.10)}#blist button:hover{background:rgba(238,233,220,.2)}#blist button[aria-pressed=true]{background:#eee9dc;color:#0d171b}#blist b{display:block;font-size:15px}#blist i{font-style:normal;font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}#bosses h2{margin:6px 0 0;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:800;font-size:38px;line-height:1.2;letter-spacing:.05em}#bcls{margin:4px 0 0;font-size:13px;color:#ffcf6a}#btext{margin:0;font-size:14px;line-height:1.7;color:#dddacd}#bosses dl{margin:0;gap:0;font-size:13px}#bosses dt,#bosses dd{padding:6px 0;border-bottom:1px solid rgba(238,233,220,.1)}#bosses dt{padding-right:14px}.look #bosses{display:none}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
-<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.19　2026-12-28</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
+<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.20　2026-12-28</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
 <div class="row"><span>戦闘</span><div data-g="mode"><button value="duel" aria-pressed="false">一騎打ち</button><button value="fleet" aria-pressed="true">艦隊戦</button><button value="grand" aria-pressed="false">大海戦</button><button value="space" aria-pressed="false">宇宙戦 2194（試作）</button><button value="sea" aria-pressed="false">水上戦闘（2194年）</button><button value="raid" aria-pressed="false">水上戦闘無双</button></div></div>
 <div class="row"><span>敵の腕前</span><div data-g="diff"><button value="easy" aria-pressed="false">新兵</button><button value="mid" aria-pressed="true">水兵</button><button value="hard" aria-pressed="false">古参兵</button></div></div>
 <div class="row tm"><span>時刻</span><div data-g="time"><button value="day" aria-pressed="true">昼</button><button value="dusk" aria-pressed="false">夕暮れ</button><button value="mist" aria-pressed="false">朝もや</button></div></div>
@@ -56715,9 +56715,9 @@ Object.assign(Raid.prototype,{
     if(s.act){txt('砲塔',x+w/2-2,y-5,{s:12,a:'right',c:ENC});s.tur.forEach((T,i)=>{const X0=x+w/2+6+i*20;X.fillStyle=T.dead?'rgba(238,233,220,.14)':'#c98a3a';X.fillRect(X0,y-16,16,14);txt(T.n,X0+8,y-5,{s:11,a:'center',w:800,c:T.dead?'#777':'#fff'});});}}
 });
 
-// ===== 海のボス4隻目: アーレイバーク級 =====  普段は1250ノット、ときどき2500ノットへ加速し、一斉発射の間だけ速度を落とす。誘導弾と魚雷は近接防御砲2基でほとんど撃ち落とすので、砲撃で倒す
+// ===== 海のボス4隻目: アーレイバーク級 =====  普段は1500ノット、ときどき2500ノットへ加速し、一斉発射の間だけ速度を落とす。誘導弾と魚雷は近接防御砲2基でほとんど撃ち落とすので、砲撃で倒す
 // VLS90セルのふたが波のように開き、90発を続けて撃つ。照射器を1基壊すと、30発が誘導を失う。モデルは tools/12_pack_burke.py で作る data/burke.*
-Object.assign(BC,{burke:{v:643,vb:1286,bst:[2.4,3],bgap:[8,6],pd:{R:1300,rt:.02,p:.99,torp:5},slow:140,mach:343,dm:2.5,shield:400,hull:{easy:1300,mid:1800,hard:2700},dr:[12,7],df:.3,dhp:{easy:90,mid:150,hard:220},R:1500,far:6500,
+Object.assign(BC,{burke:{v:772,vb:1286,bst:[2.4,3],bgap:[8,6],pd:{R:1300,rt:.02,p:.99,torp:5},slow:140,mach:343,dm:2.5,shield:400,hull:{easy:1300,mid:1800,hard:2700},dr:[9.5,6],df:.3,dhp:{easy:90,mid:150,hard:220},R:1500,far:6500,
   warn:2.8,rate:.05,cool:1.8,gap:[21,16],mis:[8,12],misT:[7,5.5],gun:[1.5,2.3,.05]}}); // v・vb=普段と加速中の速さ[m/s] bst・bgap=加速の秒と間隔[前半,後半] pd=迎撃: 距離・1基の間隔[秒]・1発ごとの迎撃率・魚雷(耐久16)を1発で削る量
   // 予告・発射の間隔・閉まるまで・大技の間隔[前半,後半]・ふだんの誘導弾の数と間隔・主砲[撃つ秒,休む秒,1発の間隔]
 function insideBurke(p){const az=Math.abs(p.z),B=(a,b,w,h)=>p.x>a&&p.x<b&&az<w&&p.y<h;if(p.y<-9.2||p.y>46)return false;
@@ -56792,7 +56792,7 @@ const Burke={
 };
 // ---------- 戦い ----------
 class RBurke extends RBoss{
-  constructor(x,z,th,r){super(x,z,th,'burke',r);const h=(BC.burke.dhp[GAME.opt.diff]||150)*this.str;for(const D of this.dirs)D.hp=D.hm=h;this.beams=[];this.web=new SmokeWeb(scene);this.beams.push(this.web);this.pdb=this.cw.map(()=>({b:new Beam(scene,[7,5,.5],.7),t:0}));this.beams.push(...this.pdb.map(z=>z.b));Object.assign(this,{pc:{...PAL.e,bolt:[8,3.6,.9]},gT:3.2,mT:6,gun:-1.5,gs:0,vv:643,bT:4,bo:0,pT:0,pN:0,pL:0,sal:[],stacks:[V3(5.7,22,0),V3(-11.7,22,0)]});}
+  constructor(x,z,th,r){super(x,z,th,'burke',r);const h=(BC.burke.dhp[GAME.opt.diff]||150)*this.str;for(const D of this.dirs)D.hp=D.hm=h;this.beams=[];this.web=new SmokeWeb(scene);this.beams.push(this.web);this.pdb=this.cw.map(()=>({b:new Beam(scene,[7,5,.5],.7),t:0}));this.beams.push(...this.pdb.map(z=>z.b));Object.assign(this,{pc:{...PAL.e,bolt:[8,3.6,.9]},gT:3.2,mT:6,gun:-1.5,gs:0,vv:772,bT:4,bo:0,pT:0,pN:0,pL:0,sal:[],stacks:[V3(5.7,22,0),V3(-11.7,22,0)]});}
   build(sc){Burke.model.call(this,sc);this.tops=[V3(48,10.5,0)];}
   live3(){return this.dirs.filter(D=>!D.dead);}
   rage(){super.rage();this.gT=Math.min(this.gT,2);}
@@ -56821,7 +56821,7 @@ class RBurke extends RBoss{
     SP.mis.push(m);Burke.blast.call(this,c,3);if(w===undefined||w%3==0)SND.launch(this.pos);if(w!==undefined){m.tr={};this.sal.push(m);if(this.dirs[j].dead)this.stray(m);}}
   // 誘導を失った弾は、くるくる回りながら明後日の方へ飛ぶ
   stray(m){if(m.lost)return;m.lost=1;m.tg=null;m.life=Math.min(m.life,m.t+rand(2.2,4.2));m.sx=V3(gauss(),gauss(),gauss()).normalize();m.sw=rand(1.4,3.4);}
-  part(a,p,kind,free){const l=this.L(p);if(kind!='sm6'){const R=BC.burke.dr[kind=='main'?0:1];let b=R,T=null;for(const D of this.live3()){const d=Math.hypot(l.x-D.c.x,l.y-D.c.y-2);if(d<b){b=d;T=D;}}if(T){T.hp-=a*lerp(1,BC.burke.df,clamp((b-10)/(R-10),0,1));T.hit=.4;if(T.hp<=0)this.blind(T);}}return a;}
+  part(a,p,kind,free){const l=this.L(p);if(kind!='sm6'){const R=BC.burke.dr[kind=='main'?0:1];let b=R,T=null;for(const D of this.live3()){const d=Math.hypot(l.x-D.c.x,l.y-D.c.y-2);if(d<b){b=d;T=D;}}if(T){T.hp-=a*lerp(1,BC.burke.df,clamp((b/R-.55)/.45,0,1));T.hit=.4;if(T.hp<=0)this.blind(T);}}return a;}
   hurt(a,p,from,kind){if(this.alive&&!this.warp&&from&&!SP.mv&&this.shield>0&&!(this.iv>0))this.part(a*.6,p,kind);super.hurt(a,p,from,kind);}
   blind(D){D.dead=true;D.hp=0;const w=this.W(V3(D.c.x,D.c.y+2,D.c.z));fx.boom(w);SND.kill(w,false);SND.crack(w);GAME.shake=Math.max(GAME.shake,.8);SP.flash=Math.max(SP.flash,.1);for(const m of this.sal)if(!m.dead&&m.dj==D.i)this.stray(m);const n=this.live3().length;SND.bell();GAME.big('照射器、破壊',n?`一斉発射のうち ${90-n*30} 発が誘導を失う`:'誘導できる弾なし。九十発すべて迷走','#ffcf6a');}
   attack(dt,live){this.web.update(dt);for(const m of this.sal){if(m.dead)continue;if(m.lost)m.d.applyAxisAngle(m.sx,m.sw*dt);this.web.push(m.w,m.p.clone().addScaledVector(m.d,-3));}if(SP.mv)return;if(!live)return this.off();this.pdef(dt);
@@ -57361,7 +57361,7 @@ const BLIST=[
 {n:'定遠',lv:1,t:'潜遠5隻を弾倉のように従える北洋艦隊の旗艦。',w:'潜遠の輪の切れ目を狙う'},
 {n:'キアサージ',lv:3,t:'二階建ての砲塔で、前後同時に180度を薙ぎ払う。',w:'力場を満タンにして薙ぎ払いに耐える'},
 {n:'ドレッドノート',lv:2,t:'砲塔5基の光線を一点に集め、猛烈な勢いで突進してくる。',w:'砲塔を1基ずつ壊す'},
-{n:'アーレイバーク',lv:3,t:'1,250ノットで走り、時に2,500ノットへ加速する。誘導弾90発を一斉に放つ。',w:'誘導弾は敵弾の迎撃に。減速中に砲撃'}];
+{n:'アーレイバーク',lv:3,t:'1,500ノットで走り、時に2,500ノットへ加速する。誘導弾90発を一斉に放つ。',w:'誘導弾は敵弾の迎撃に。減速中に砲撃'}];
 const BL={on:false,i:0,o:{mode:'sea',mvk:'full'},
   key:o=>`boss_${o.boss}_${o.mode}_${o.diff}`,best(o){try{return+localStorage.getItem(this.key(o))||0;}catch(e){return 0;}},
   fmt:s=>s?`${Math.floor(s/60)}分${String(Math.floor(s%60)).padStart(2,'0')}秒`:'まだ倒していない',
