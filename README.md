@@ -64,4 +64,10 @@
 
 3D描画に [three.js](https://threejs.org/)（MIT License）を使っています。海戦の曲は「勇敢なる水兵」（奥好義 作曲）を独自に編曲したものです。アーレイバーク戦の曲は「ワルキューレの騎行」（ワーグナー 作曲、ウィリアム・H・サンテルマン 編曲）で、[アメリカ海兵隊バンドの1984年の公開音源](https://www.marineband.marines.mil/Audio-Resources/Marine-Band-Albums/The-Bicentennial-Collection/Historic-Soloists-Continued/)を加工して使っています。宇宙戦と水上戦闘、PVの曲は行進曲「軍艦」（瀬戸口藤吉 作曲）で、[海上自衛隊東京音楽隊の公開音源](https://www.mod.go.jp/msdf/tokyoband/gunkan-3.html)を加工して使っています。
 
+ドレッドノート戦の曲は「British grenadiers march」（イギリスの伝承曲、[Merry bad ending 編曲、OpenTracks](https://opentracks.com/bgm/detail/4520)）を加工したものです。キアサージ戦の曲は「星条旗よ永遠なれ」（スーザ 作曲）で、[アメリカ海兵隊バンドの2017年の演奏](<https://commons.wikimedia.org/wiki/File:Sousa%27s_%22The_Stars_and_Stripes_Forever%22_-_United_States_Marine_Band_(2017).mp3>)（公有）を加工したものです。
+
 旗の画像は Wikimedia Commons のものです。定遠の前のマストの旗は [Flag of the Admiral of the Beiyang Fleet](https://commons.wikimedia.org/wiki/File:Flag_of_the_Admiral_of_the_Beiyang_Fleet.svg)（Sodacan 作、[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja)、縦横比を変えて使用）、ほかの旗は公有です。全部の一覧は、ゲームのホーム画面の「クレジット」にあります。
+
+## 利用規約
+
+このゲームから音源（曲）のファイルを取り出して、ゲームとは別の用途に使うことを禁止します。遊ぶ方は、この規約を守ってください。違反が分かった場合は、利用の中止や公開の取り下げを求めるなど、適切に対応します。ゲームの実況や動画の公開は自由です。
