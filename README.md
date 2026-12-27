@@ -62,6 +62,6 @@
 
 3Dモデルは Codex（OpenAI）、ドレッドノートの3Dモデルとプログラムは Claude（Anthropic）で作りました。
 
-3D描画に [three.js](https://threejs.org/)（MIT License）を使っています。海戦の曲は「勇敢なる水兵」（奥好義 作曲）を独自に編曲したものです。宇宙戦と水上戦闘、PVの曲は行進曲「軍艦」（瀬戸口藤吉 作曲）で、[海上自衛隊東京音楽隊の公開音源](https://www.mod.go.jp/msdf/tokyoband/gunkan-3.html)を加工して使っています。
+3D描画に [three.js](https://threejs.org/)（MIT License）を使っています。海戦の曲は「勇敢なる水兵」（奥好義 作曲）を独自に編曲したものです。アーレイバーク戦の曲は「ワルキューレの騎行」（ワーグナー 作曲、ウィリアム・H・サンテルマン 編曲）で、[アメリカ海兵隊バンドの1984年の公開音源](https://www.marineband.marines.mil/Audio-Resources/Marine-Band-Albums/The-Bicentennial-Collection/Historic-Soloists-Continued/)を加工して使っています。宇宙戦と水上戦闘、PVの曲は行進曲「軍艦」（瀬戸口藤吉 作曲）で、[海上自衛隊東京音楽隊の公開音源](https://www.mod.go.jp/msdf/tokyoband/gunkan-3.html)を加工して使っています。
 
 旗の画像は Wikimedia Commons のものです。定遠の前のマストの旗は [Flag of the Admiral of the Beiyang Fleet](https://commons.wikimedia.org/wiki/File:Flag_of_the_Admiral_of_the_Beiyang_Fleet.svg)（Sodacan 作、[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja)、縦横比を変えて使用）、ほかの旗は公有です。全部の一覧は、ゲームのホーム画面の「クレジット」にあります。
