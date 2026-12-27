@@ -23,7 +23,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0 0 22px;font
 .cr{margin:10px 0 0;font-size:11px;line-height:1.5;color:#a5a498}.cr a{color:inherit}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
-<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.09　2026-12-26</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
+<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.10　2026-12-27</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
 <div class="row"><span>戦闘</span><div data-g="mode"><button value="duel" aria-pressed="false">一騎打ち</button><button value="fleet" aria-pressed="true">艦隊戦</button><button value="grand" aria-pressed="false">大海戦</button><button value="space" aria-pressed="false">宇宙戦 2194（試作）</button><button value="raid" aria-pressed="false">2194年の松島、海へ（試作）</button><button value="teien" aria-pressed="false">決戦・定遠（試作）</button></div></div>
 <div class="row"><span>敵の腕前</span><div data-g="diff"><button value="easy" aria-pressed="false">新兵</button><button value="mid" aria-pressed="true">水兵</button><button value="hard" aria-pressed="false">古参兵</button></div></div>
 <div class="row tm"><span>時刻</span><div data-g="time"><button value="day" aria-pressed="true">昼</button><button value="dusk" aria-pressed="false">夕暮れ</button><button value="mist" aria-pressed="false">朝もや</button></div></div>
@@ -54848,6 +54848,8 @@ const SND={ctx:null,cur:'sui',bgmR:{},vol:{bgm:.55,sfx:.8},
   duck(k,d,b){if(!this.sf)return;const t=this.ctx.currentTime;if(b){const g=this.bd.gain;g.cancelScheduledValues(t);g.setTargetAtTime(b,t,.015);g.setTargetAtTime(1,t+d*.8,.3);}for(const[g,v,m]of[[this.sf,this.vol.sfx*this.vol.sfx*1.9,k],[this.bg,this.vol.bgm*this.vol.bgm*1.5,Math.sqrt(k)]]){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(v*m,t,.02);g.gain.setTargetAtTime(v,t+d,.35);}},
   play(n){if(n&&n!=this.cur){this.stop();this.cur=n;}this.want=true;const r=this.bgmR[this.cur];if(!r||this.src)return;const s=this.src=this.ctx.createBufferSource(),g=this.srcG=this.ctx.createGain();g.gain.value=r.v;s.buffer=r.buf;s.loop=true;s.loopStart=r.loopStart;s.loopEnd=r.loopEnd;s.connect(g).connect(this.bg);s.start();},
   stop(){this.want=false;if(this.src){const t=this.ctx.currentTime;this.srcG.gain.setTargetAtTime(0,t,.12);this.src.stop(t+.7);this.src=null;}},
+  // 戦闘を離れる時: 曲も機関や波の音も止める
+  quiet(){this.stop();if(this.eng){this.eng.v.gain.value=0;this.sea.v.gain.value=.05;this.sea.q.frequency.value=600;}},
   // 距離による遅れ・こもり・左右
   at(p){const c=GAME.cam;if(!p||!c)return{d:0,t:0,pan:0,k:1};const v=V3().subVectors(p,c.position),d=v.length();v.normalize();const r=V3(1,0,0).applyQuaternion(c.quaternion);return{d,t:GAME.space?0:Math.min(d/700,4),pan:clamp(v.dot(r),-1,1)*.75,k:1/(1+d/260)};},
   burst(p,o){if(!this.ctx||this.ctx.state!='running')return;const C=this.ctx,q=this.at(p),t=C.currentTime+q.t+.005,s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain(),pn=C.createStereoPanner();
@@ -55040,7 +55042,7 @@ function shoot(o,p,d,big){const g=big?GUN.main:GUN.sec,k=g.disp*(o.isPlayer?1:o.
 function stepShells(dt){
   for(const s of SHELLS){const a=s.p.clone();s.t+=dt;s.p.addScaledVector(s.v,dt);s.p.y-=.5*GRAV*dt*dt;s.v.y-=GRAV*dt;
     const seg=s.p.distanceTo(a);let done=false;
-    for(const q of GAME.ships){if(q==s.o||q.sink>.6||((q.sub||q.tb)&&q.team==s.o.team))continue;const dx=q.x-s.p.x,dz=q.z-s.p.z;if(dx*dx+dz*dz>4900*(q.sz||1)**2)continue;
+    for(const q of GAME.ships){if(q==s.o||q.wk||q.sink>.6||((q.sub||q.tb)&&q.team==s.o.team))continue;const dx=q.x-s.p.x,dz=q.z-s.p.z;if(dx*dx+dz*dz>4900*(q.sz||1)**2)continue;
       const A=q.toLocal(a),B=q.toLocal(s.p.y<0?s.p.clone().addScaledVector(s.v,6/s.v.length()):s.p),n=Math.ceil(A.distanceTo(B)/.8);
       for(let i=0;i<=n;i++){const P=A.clone().lerp(B,i/n);if(P.y<-3.2)break;if(q.hitTest?q.hitTest(P):inShip(q,P)){hitShip(s,q,P,B.clone().sub(A).normalize());done=true;break;}}
       if(done)break;}
@@ -55055,7 +55057,7 @@ function hitShip(s,q,P,dir){const under=P.y<-.2;const pen=s.ap?(s.big?5.5:2.4):.
   if(s.o.isPlayer&&wasAlive&&q.team!=s.o.team)GAME.onPlayerHit(q,P,b,dir,s.big,rep);
   if(q.isPlayer){GAME.shake=Math.max(GAME.shake,s.big?1.1:.35);GAME.onHurt(rep,s);}}
 function stepTorps(dt){for(const t of TORPS){const v=TORP.v*dt;t.x+=t.dx*v;t.z+=t.dz*v;t.r+=v;t.w.update(dt,t.x,t.z,-t.dz,t.dx,1.9,2.4);if(Math.random()<dt*40)FX.add(t.x+gauss()*.6-t.dx*3,.5,t.z+gauss()*.6-t.dz*3,gauss()*.4,rand(.4,1.6),gauss()*.4,{l:rand(2.5,5),s0:1.8,s1:rand(4,7),c:[1.35,1.4,1.42],a:.6});
-    for(const q of GAME.ships){if(q==t.o||q.sink>.4)continue;const L=q.toLocal(V3(t.x,-1.5,t.z));L.y=-1.5;if(inShip(q,L)){t.dead=true;const p=V3(t.x,1,t.z);for(let i=0;i<3;i++)fx.splash(t.x+gauss()*4,t.z+gauss()*4,true);fx.hit(p,true);SND.boom(p);
+    for(const q of GAME.ships){if(q==t.o||q.wk||q.sink>.4)continue;const L=q.toLocal(V3(t.x,-1.5,t.z));L.y=-1.5;if(inShip(q,L)){t.dead=true;const p=V3(t.x,1,t.z);for(let i=0;i<3;i++)fx.splash(t.x+gauss()*4,t.z+gauss()*4,true);fx.hit(p,true);SND.boom(p);
         if(q.alive){const w=q.alive,rep=q.damage(L,true,true,t.o.team!=q.team?t.o:null,true);q.leak[L.x<-15?0:L.x<16?1:2]+=rand(22,34)*(q.isPlayer?GAME.diff.pdmg:1);if(t.o.isPlayer&&q.team!=t.o.team)GAME.onPlayerHit(q,L,L,V3(0,0,L.z>0?-1:1),true,['魚雷命中',...rep]);if(t.o.isPlayer&&q.team!=t.o.team)GAME.big('魚雷命中',q.name,'#ffcf6a');if(q.isPlayer){GAME.shake=1.5;GAME.onHurt(['魚雷被弾',...rep],{big:true});}}break;}}
     if(t.r>TORP.range&&!t.dead){t.dead=true;if(t.o.isPlayer)GAME.note('魚雷 外れ','#bdbcb0');}
     if(t.dead)TWAKES.push({w:t.w,t,l:42});}
@@ -55129,8 +55131,8 @@ function boot(){
 function resize(){const w=innerWidth,h=innerHeight,p=Math.min(devicePixelRatio,1.5)*dynPR;R.setPixelRatio(p);R.setSize(w,h,false);GAME.cam.aspect=w/h;GAME.cam.updateProjectionMatrix();const c=$('#hud'),d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;X.setTransform(d,0,0,d,0,0);}
 function setTime(k){const T=TIMES[k];SKYU.uSun.value.set(...T.sun).normalize();SKYU.uSunCol.value.set(...T.sunCol);SKYU.uZen.value.set(...T.zen);SKYU.uHor.value.set(...T.hor);SKYU.uFog.value=T.fog;SKYU.uDeep.value.set(...T.deep);
   sun.color.setRGB(...T.sunCol);sun.intensity=T.sunI;hemi.intensity=T.hemi*1.25;hemi.color.setRGB(...T.hor.map((v,i)=>(v+T.zen[i])*.62+.12));hemi.groundColor.setRGB(.10,.16,.18);R.toneMappingExposure=T.exp;}
-function clearBattle(){if(GAME.space)SP.leave();for(const s of GAME.ships)s.remove();for(const i of GAME.islands){scene.remove(i);i.geometry.dispose();}GAME.ships=[];GAME.islands=[];SHELLS=[];for(const t of TORPS)t.w.dispose();for(const t of TWAKES)t.w.dispose();TORPS=[];TWAKES=[];GAME.tm=false;PENDING.length=0;FX.L=[];GAME.log=[];GAME.msgs=[];GAME.lock=null;GAME.hc=null;GAME.banner=null;GAME.hurt=0;GAME.shake=0;GAME.lastSplash=null;player=null;UID=0;}
-function menuScene(){clearBattle();setTime(($('[data-g=time] [aria-pressed=true]')||{}).value||'day');GAME.state='menu';const a=new Ship(scene,0,0,0,.5,'松島');a.tele=3;a.v=8;const b=new Ship(scene,1,420,-330,.35,'黒松島');b.tele=3;b.v=8;GAME.ships=[a,b];player=a;for(const s of GAME.ships)s.place();VIEW.kit();$('#menu').hidden=$('#vw').hidden=false;$('#hud').style.opacity=0;}
+function clearBattle(){WRECK.clear();if(GAME.space)SP.leave();for(const s of GAME.ships)s.remove();for(const i of GAME.islands){scene.remove(i);i.geometry.dispose();}GAME.ships=[];GAME.islands=[];SHELLS=[];for(const t of TORPS)t.w.dispose();for(const t of TWAKES)t.w.dispose();TORPS=[];TWAKES=[];GAME.tm=false;PENDING.length=0;FX.L=[];GAME.log=[];GAME.msgs=[];GAME.lock=null;GAME.hc=null;GAME.banner=null;GAME.hurt=0;GAME.shake=0;GAME.lastSplash=null;player=null;UID=0;}
+function menuScene(){clearBattle();SND.quiet();setTime(($('[data-g=time] [aria-pressed=true]')||{}).value||'day');GAME.state='menu';const a=new Ship(scene,0,0,0,.5,'松島');a.tele=3;a.v=8;const b=new Ship(scene,1,420,-330,.35,'黒松島');b.tele=3;b.v=8;GAME.ships=[a,b];player=a;for(const s of GAME.ships)s.place();VIEW.kit();$('#menu').hidden=$('#vw').hidden=false;$('#hud').style.opacity=0;}
 function start(o){clearBattle();VIEW.close();if(o.mode=='space'||o.mode=='raid'||o.mode=='teien'){GAME.diff=DIFF[o.diff];GAME.opt=o;SP=o.mode=='raid'?RAID||(RAID=new Raid()):SPACE||(SPACE=new Space());SP.start(o);$('#menu').hidden=$('#result').hidden=$('#pause').hidden=true;$('#hud').style.opacity=1;if(!SP.mv)SND.play(o.mode=='teien'?'sui':'gun');lockPtr();return;}const M=MODE[o.mode];GAME.diff=DIFF[o.diff];setTime(o.time);GAME.opt=o;GAME.time=0;GAME.result=null;
   const n=M.a+1;for(let i=0;i<n;i++){const k=i?i:0,x=(i%2?1:-1)*Math.ceil(i/2)*260;const s=new Ship(scene,0,x,1250+rand(-30,30),0,k?ANAME[k-1]:'松島');s.v=9;s.tele=4;if(i)s.ai=new AI(s,.55);else{s.isPlayer=true;player=s;}GAME.ships.push(s);}
   for(let i=0;i<M.e;i++){const x=(i-(M.e-1)/2)*270;const s=new Ship(scene,1,x,-1150+rand(-60,60),Math.PI,M.e==1?'黒松島':ENAME[i]);s.v=9;s.tele=4;s.ai=new AI(s,GAME.diff.sk);GAME.ships.push(s);}
@@ -55148,7 +55150,7 @@ function showResult(){GAME.state='result';document.exitPointerLock&&document.exi
 function input(){
   const pl=()=>GAME.state=='play'&&player&&player.alive;
   addEventListener('keydown',e=>{if(e.code=='Tab'||e.code=='Space'||e.code.startsWith('Arrow'))if(GAME.state=='play')e.preventDefault();if(e.repeat)return;keys[e.code]=1;
-    if(e.code=='KeyP'||(e.code=='Escape'&&GAME.state=='pause'))return pause(GAME.state=='play');if(e.code=='KeyM'){SND.src?SND.stop():SND.play();GAME.note('BGM '+(SND.src?'入':'切'));}
+    if(e.code=='KeyP'||(e.code=='Escape'&&GAME.state=='pause'))return pause(GAME.state=='play');if(e.code=='KeyM'&&GAME.state!='menu'){SND.src?SND.stop():SND.play();GAME.note('BGM '+(SND.src?'入':'切'));}
     if(!pl())return;const c=e.code;if(c=='Space')mouse.s=.3;if(GAME.space)return SP.key(c);
     if(c=='KeyW'||c=='ArrowUp'){player.tele=Math.min(5,player.tele+1);SND.bell();}if(c=='KeyS'||c=='ArrowDown'){player.tele=Math.max(0,player.tele-1);SND.bell();}
     if(c=='KeyE'){player.ap=player.ap===false;GAME.note('弾種: '+(player.ap?'徹甲弾':'榴弾'));}
@@ -55199,16 +55201,16 @@ function update(dt){
     player.aimAt(computeAim(),dt);mouse.q=Math.max(0,(mouse.q||0)-dt);mouse.s=Math.max(0,(mouse.s||0)-dt);if(GAME.tm){GAME.tq=player.torpLine(torpTarget());if(mouse.q){mouse.q=0;launchTorp();}}else GAME.tq=GAME.tl=null;if(!GAME.tm&&(mouse.l||mouse.q)&&player.turret.rl<=0){if(!player.turret.arc)GAME.note('主砲 射界外（艦首方向は撃てない）','#ffcf6a');else if(player.turret.on)player.fireMain();}if(keys.Space||mouse.s)player.fireSec();
     if(player.turret.rl>0)GAME.wr=1;else if(GAME.wr){GAME.wr=0;SND.ready();}}
   for(const p of PENDING){p.t-=dt;if(p.t<=0)p.f();}for(let i=PENDING.length;i--;)if(PENDING[i].t<=0)PENDING.splice(i,1);
-  acc+=dt;while(acc>=1/60){stepShells(1/60);acc-=1/60;}stepTorps(dt);
+  acc+=dt;while(acc>=1/60){stepShells(1/60);acc-=1/60;}stepTorps(dt);WRECK.step(dt);
   for(const s of GAME.ships)s.update(dt);
   // 衝突
-  const S=GAME.ships;for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j];if(a.sink>.4||b.sink>.4)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<100){let hit=false;for(let k=-44;k<=44&&!hit;k+=8){const L=b.toLocal(a.toWorld(V3(k,1,0)));L.y=1;if(insideShip(L)||insideShip(a.toLocal(b.toWorld(V3(k,1,0))).setY(1)))hit=true;}if(hit){const k=dt*7;a.x-=dx/d*k;a.z-=dz/d*k;b.x+=dx/d*k;b.z+=dz/d*k;for(const q of[a,b]){q.v*=1-dt*1.2;if(q.alive){q.flood[2]+=dt*3;}}if(a.isPlayer||b.isPlayer){GAME.shake=Math.max(GAME.shake,.4);GAME.note('衝突!','#ff8a6b');}}}}
+  const S=GAME.ships;for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j];if(a.sink>.4||b.sink>.4||a.wk||b.wk)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<100){let hit=false;for(let k=-44;k<=44&&!hit;k+=8){const L=b.toLocal(a.toWorld(V3(k,1,0)));L.y=1;if(insideShip(L)||insideShip(a.toLocal(b.toWorld(V3(k,1,0))).setY(1)))hit=true;}if(hit){const k=dt*7;a.x-=dx/d*k;a.z-=dz/d*k;b.x+=dx/d*k;b.z+=dz/d*k;for(const q of[a,b]){q.v*=1-dt*1.2;if(q.alive){q.flood[2]+=dt*3;}}if(a.isPlayer||b.isPlayer){GAME.shake=Math.max(GAME.shake,.4);GAME.note('衝突!','#ff8a6b');}}}}
   for(const s of S)for(const I of GAME.islands){const u=I.userData,dx=s.x-u.x,dz=s.z-u.z,d=Math.hypot(dx,dz),r=u.r*.92+22;if(d<r){s.x=u.x+dx/d*r;s.z=u.z+dz/d*r;s.v*=1-dt*1.5;if(s.isPlayer)GAME.note('座礁の危険','#ffcf6a');}}
   if(GAME.state!='menu'){const m=Math.hypot(player.x,player.z);if(m>4200){GAME.note('戦域を離れている — 引き返せ','#ffcf6a');if(m>4700)player.th+=wrap(Math.atan2(player.z,-player.x)-player.th)*dt*.3;}}
   GAME.ships=S.filter(s=>{if(s.dead&&!s.isPlayer){s.remove();return false;}return true;});
   if(GAME.state=='play'){if(!GAME.result){if(!player.alive)finish(false);else if(!enemies().length)finish(true);}else{GAME.result.t-=dt;if(GAME.result.t<0)showResult();}}
   for(const L of['log','msgs']){for(const m of GAME[L])m.t-=dt;GAME[L]=GAME[L].filter(m=>m.t>0);}GAME.hurt=Math.max(0,GAME.hurt-dt*.9);if(GAME.banner&&(GAME.banner.t-=dt)<0)GAME.banner=null;if(GAME.mark&&(GAME.mark.t-=dt)<0)GAME.mark=null;if(GAME.hc&&(GAME.hc.t+=dt)>4.2)GAME.hc=null;if(GAME.lastSplash&&(GAME.lastSplash.t-=dt)<0)GAME.lastSplash=null;
-  if(SND.eng&&SND.ctx){SND.eng.v.gain.value=.05+.22*Math.abs(player.v)/VMAX;SND.eng.q.frequency.value=70+60*Math.abs(player.v)/VMAX;}
+  if(SND.eng&&SND.ctx&&GAME.state!='menu'){SND.eng.v.gain.value=.05+.22*Math.abs(player.v)/VMAX;SND.eng.q.frequency.value=70+60*Math.abs(player.v)/VMAX;}
 }
 function render(dt){if(GAME.space)return SP.render(dt);camera(dt);const C=GAME.cam;ocean.position.set(C.position.x,0,C.position.z);
   GAME.ships.slice(0,MAXS).forEach((s,i)=>{const f=s.fwd;OCEANU.uShips.value[i].set(s.x,s.z,f.x,f.z);OCEANU.uShipV.value[i]=s.sink>.6?0:Math.abs(s.v);});for(let i=GAME.ships.length;i<MAXS;i++)OCEANU.uShips.value[i].set(1e6,1e6,1,0);
@@ -55516,12 +55518,12 @@ class Space{
     this.pl=new THREE.PointLight(0xffb060,0,420,1.4);this.scene.add(this.pl);this.bloom=new Bloom();
     this.bm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.5,.5,1,6).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),1600);this.bm.frustumCulled=false;this.bm.count=0;this.bm.setColorAt(0,new THREE.Color());this.scene.add(this.bm);this.o3=new THREE.Object3D();
     this.mm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.28,.36,5.5,10).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0xcfd3d4,roughness:.5,metalness:.3}),320);this.mm.frustumCulled=false;this.mm.count=0;this.scene.add(this.mm);this.rings=[];this.ships=[];this.bolts=[];this.mis=[];this.rocks=[];this.flagS=new Map();this.tpool=[];this.mts=[];this.holes=[];}
-  start(o){this.clear();document.body.classList.add('sp');GAME.space=true;FX=this.fx;WIND.x=WIND.z=0;SKYU.uFog.value=0;SKYU.uSea.value=0;SKYU.uHor.value.set(.10,.12,.17);SKYU.uSunCol.value.set(1,.94,.85);SKYU.uSun.value.copy(SPU.uSun.value);R.toneMappingExposure=1.05;
+  start(o){this.clear();WRECK.warm(this.scene);document.body.classList.add('sp');GAME.space=true;FX=this.fx;WIND.x=WIND.z=0;SKYU.uFog.value=0;SKYU.uSea.value=0;SKYU.uHor.value.set(.10,.12,.17);SKYU.uSunCol.value.set(1,.94,.85);SKYU.uSun.value.copy(SPU.uSun.value);R.toneMappingExposure=1.05;
     this.rk=makeRocks();this.scene.add(this.rk);this.rocks=this.rk.userData.L;this.aimQ=new THREE.Quaternion();
     player=new SShip(0,V3(0,0,0),QFIX,'松島');player.isPlayer=true;this.ships=[player];GAME.dist=0;this.wave=0;this.waveT=1.5;this.flash=0;GAME.diff={gap:1,w:[2,3,5],...GAME.diff,...SPC.diff[GAME.opt.diff]};this.waves=o.mode=='teien'?['T']:[...GAME.diff.w,'T'];this.mvB=!GAME.test||o.movie;
     GAME.time=0;GAME.result=null;GAME.state='play';GAME.bin=false;this.od=null;this.koF=0;this.sel=0;this.fin=null;this.slow=0;this.fk=0;player.nt=2;player.thr=.5;this.mv=null;if((!GAME.test||o.movie)&&o.mode!='teien')this.mv=new Launch();else this.opening();}
   opening(){GAME.time=0;this.waveT=this.waves[0]=='T'&&this.mvB?.05:1.5;if(this.waves.length>1)GAME.big('宇宙戦 2194','地球軌道　敵は黒松島・雷龍・ノヴゴロド','#f3ead2');this.say('総員、戦闘配置',3);}
-  clear(){if(this.mv){this.mv.over=true;if(this.mv.sea)this.mv.toSpace();this.mv.dispose();this.mv=null;}for(const h of this.holes||[])h.dispose();this.holes=[];for(const s of this.ships)s.remove();this.ships=[];this.bolts=[];this.mis=[];for(const q of this.mts||[]){q.t.m.visible=false;this.tpool.push(q.t);}this.mts=[];this.fx.L=[];for(const r of this.rings)this.scene.remove(r.m);this.rings=[];if(this.rk){this.scene.remove(this.rk);this.rk.geometry.dispose();this.rk=null;}PENDING.length=0;}
+  clear(){WRECK.clear();if(this.mv){this.mv.over=true;if(this.mv.sea)this.mv.toSpace();this.mv.dispose();this.mv=null;}for(const h of this.holes||[])h.dispose();this.holes=[];for(const s of this.ships)s.remove();this.ships=[];this.bolts=[];this.mis=[];for(const q of this.mts||[]){q.t.m.visible=false;this.tpool.push(q.t);}this.mts=[];this.fx.L=[];for(const r of this.rings)this.scene.remove(r.m);this.rings=[];if(this.rk){this.scene.remove(this.rk);this.rk.geometry.dispose();this.rk=null;}PENDING.length=0;}
   leave(){this.clear();GAME.space=false;GAME.dist=0;document.body.classList.remove('sp');FX=FXSEA;WIND.x=2.6;WIND.z=1.2;SKYU.uSea.value=1;}
   ring(p){const m=new THREE.Mesh(new THREE.RingGeometry(.93,1,72),new THREE.MeshBasicMaterial({color:new THREE.Color(3,1.6,.7),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.position.copy(p);m.rotation.set(rand(3),rand(3),0);this.scene.add(m);this.rings.push({m,t:0});}
   spawn(){if(this.waves[this.wave]=='T')return this.spawnBoss();if(!this.wave)this.cnt=-1,this.tbN=0;const nl=(GAME.diff.l||[])[this.wave]||0,nn=(GAME.diff.nv||[])[this.wave]||0,n=this.waves[this.wave++],f=V3(0,0,-1).applyQuaternion(this.aimQ),r=V3(1,0,0).applyQuaternion(this.aimQ),u=V3(0,1,0).applyQuaternion(this.aimQ);
@@ -55545,7 +55547,7 @@ class Space{
     if(GAME.state=='play'&&p.alive)(autoP||this.control.bind(this))(dt);else for(const s of[p])s.boosting=false;
     for(const s of this.ships){if(s.ai&&!s.warp)s.ai.update(dt);if(s.alive&&!s.warp)s.ciwsRun(dt);s.torpRl=Math.max(0,s.torpRl-dt);s.smRl=Math.max(0,s.smRl-dt);}
     for(const q of PENDING){q.t-=dt;if(q.t<=0)q.f();}for(let i=PENDING.length;i--;)if(PENDING[i].t<=0)PENDING.splice(i,1);
-    this.stepBolts(dt);this.stepMis(dt);this.trails(dt);for(const s of this.ships)s.update(dt);
+    this.stepBolts(dt);this.stepMis(dt);this.trails(dt);WRECK.step(dt);for(const s of this.ships)s.update(dt);
     // 衝突
     const S=this.ships;for(let i=0;i<S.length;i++){for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j];if(a.dead||b.dead)continue;const r=b.pos.clone().sub(a.pos),d=r.length();const w=31*((a.sz||1)+(b.sz||1));if(d<w){r.divideScalar(d||1);const k=(w-d)*.5;a.pos.addScaledVector(r,-k);b.pos.addScaledVector(r,k);a.hurt(30*dt,b.pos,null);b.hurt(30*dt,a.pos,null);}}
       if(!S[i].sub)for(const k of this.rocks){const r=S[i].pos.clone().sub(k.p),d=r.length(),m=k.r+22*(S[i].sz||1);if(d<m){r.divideScalar(d);S[i].pos.addScaledVector(r,m-d);const vn=S[i].vel.dot(r);if(vn<0){S[i].vel.addScaledVector(r,-vn*1.4);S[i].hurt(Math.min(25,-vn*.06),k.p,null);if(S[i].isPlayer){GAME.shake=.9;GAME.note('岩塊に接触','#ff8a6b');}}}}}
@@ -55928,7 +55930,7 @@ class RShip extends Ship{
 }
 class Raid extends Space{
   constructor(){super(scene,FXSEA);this.raid=true;}
-  start(o){this.clear();document.body.classList.add('rd');GAME.space=GAME.raid=true;FX=this.fx;setTime(o.time);scene.add(this.pl,this.bm,this.mm);this.aimQ=new THREE.Quaternion();GAME.diff={...DIFF[o.diff]};
+  start(o){this.clear();WRECK.warm(scene);document.body.classList.add('rd');GAME.space=GAME.raid=true;FX=this.fx;setTime(o.time);scene.add(this.pl,this.bm,this.mm);this.aimQ=new THREE.Quaternion();GAME.diff={...DIFF[o.diff]};
     Object.assign(GAME,{cy:Math.PI/2,cp:-.06,bk:0,dist:0,time:0,result:null,state:'play',bin:false});Object.assign(this,{od:null,koF:0,sel:0,fin:null,slow:0,flash:0,mv:null,lv:1,cnt:0,flN0:0,spT:.8,streak:0,strT:0,wave:1,waves:[1],acc:0,sig:0,nextBoss:TC.sea.first,pts:0,tbN:0,nvN:0,floS:0,bossUp:false});
     player=new RPlayer();this.ships=GAME.ships=[player];if(!GAME.test||o.movie)this.mv=new Reentry();else this.opening();}
   opening(){GAME.time=0;this.say('総員、戦闘配置',3);SND.whistle();}
@@ -55958,7 +55960,7 @@ class Raid extends Space{
       else if(m.p.y<1){m.dead=1;fx.splash(m.p.x,m.p.z,true);}}
     this.mis=this.mis.filter(m=>!m.dead);}
   // 体当たりと、すれ違いざまの衝撃波
-  clash(dt){const p=player,v=p.v;for(const s of this.ships){if(s==p||s.warp||s.fl||s.sink>.45)continue;const Z=s.sz||1;const dx=s.x-p.x,dz=s.z-p.z,d=Math.hypot(dx,dz);if(d>150*Z){s.shk=0;continue;}
+  clash(dt){const p=player,v=p.v;for(const s of this.ships){if(s==p||s.warp||s.fl||s.wk||s.sink>.45)continue;const Z=s.sz||1;const dx=s.x-p.x,dz=s.z-p.z,d=Math.hypot(dx,dz);if(d>150*Z){s.shk=0;continue;}
       let hit=false;for(let k=-48;k<=48&&!hit;k+=6){const L=s.L(p.W(V3(k,1,0))).setY(1);if(inShip(s,L)||insideShip(p.L(s.W(V3(k*Math.min(1,s.sz||1),1,0))).setY(1)))hit=true;}
       if(hit&&s.boss){this.ramBoss(s,dx,dz,d,v,dt);continue;}
       if(hit){if(v>RC.ram){const live=s.alive,q=s.W(V3(0,4,0));s.fling(p.vel);if(live)s.hurt(9e3,q,p,'ram');else fx.boom(q);p.vel.multiplyScalar(s.tb?.97:.86);p.hurt(s.tb?2:9,q,null,'ram');GAME.shake=Math.max(GAME.shake,s.tb?.9:1.7);if(!s.tb){this.flash=Math.max(this.flash,.16);this.slow=.42;}SND.burst(q,{f:3800,fe:.12,d:1.8,v:3,sub:50,big:1,min:.9,duck:[.25,.6]});SND.burst(q,{type:'bandpass',f:900,fe:.4,d:1.1,v:2,big:1,min:.9});for(let i=0;i<4;i++)fx.splash(q.x+gauss()*20,q.z+gauss()*20,true);if(live)this.say('衝角、命中',2);}
@@ -55971,7 +55973,7 @@ class Raid extends Space{
     for(const s of this.ships)if(s.ai&&!s.warp&&!s.fl){if(s.alive)s.ai.fireT-=dt*Math.min(1.5,(this.lv-1)*.5);s.ai.update(dt);}
     p.torpRl=Math.max(0,p.torpRl-dt);p.smRl=Math.max(0,p.smRl-dt);
     for(const q of PENDING){q.t-=dt;if(q.t<=0)q.f();}for(let i=PENDING.length;i--;)if(PENDING[i].t<=0)PENDING.splice(i,1);
-    this.stepBolts(dt);this.stepMis(dt);this.trails(dt);this.acc+=dt;while(this.acc>=1/60){stepShells(1/60);this.acc-=1/60;}stepTorps(dt);
+    this.stepBolts(dt);this.stepMis(dt);this.trails(dt);this.acc+=dt;while(this.acc>=1/60){stepShells(1/60);this.acc-=1/60;}stepTorps(dt);WRECK.step(dt);
     for(const s of this.ships)s.update(dt);if(p.alive)this.clash(dt);
     this.ships=GAME.ships=this.ships.filter(s=>{if(s!=p&&(s.dead||(!s.warp&&!s.boss&&!s.sub&&Math.hypot(s.x-p.x,s.z-p.z)>RC.lost))){s.remove();s.dead=true;if(s.alive)s.alive=false;return false;}return true;});
     const n=this.ships.filter(s=>s.team&&s.alive&&(!s.tb||s.nv)).length+(this.ships.some(s=>s.tb&&!s.nv&&s.alive)?1:0);this.spT-=dt;if(p.alive&&!GAME.result&&n<(this.boss?3:RC.max)&&this.spT<0)this.spT=this.spawn()?(n<2?.6:RC.gap):.05;
@@ -56167,7 +56169,7 @@ Object.assign(Space.prototype,{
   spawnBoss(){this.wave++;if(player.hull<SPC.hull&&player.alive){player.hull=SPC.hull;SP.say('応急修理、完了',2);}const f=V3(0,0,-1).applyQuaternion(this.aimQ),r=V3(1,0,0).applyQuaternion(this.aimQ),u=V3(0,1,0).applyQuaternion(this.aimQ),p=player.pos.clone().addScaledVector(f,2500).addScaledVector(u,120);
     for(const k of this.rocks){const a=p.clone().sub(k.p),d=a.length();if(d<k.r+260)p.addScaledVector(a.normalize(),k.r+260-d);}
     const s=new TShip(p,lookQ(player.pos.clone().sub(p).normalize().addScaledVector(r,(Math.random()<.5?1:-1)*1.25),u)),wf=vF(s.q),h=new Warp(this.scene,p,wf,WARP.R*1.75);h.t=-2.4;this.holes.push(h);s.ai=new TAI(s);s.warp={t:-2.4,p:p.clone(),f:wf,q:s.q.clone()};this.ships.push(s);this.boss=s;s.ring=new Ring(s);for(let i=0;i<SC.n;i++){const u=new USub(s.ring,i);this.ships.push(u);if(!s.movie)u.born(p,wf,4.4+i*.3);}
-    if(!GAME.test||GAME.opt.movie){h.dispose();this.holes.pop();this.mv=new Arrival(s);return;}
+    if(!GAME.test||GAME.opt.movie){h.dispose();this.holes.pop();WRECK.clear();this.mv=new Arrival(s);return;}
     bgm('sui');SND.warn();this.say('巨大な空間の裂け目。これまでのものとは違う',3);PENDING.push({t:2.4,f:()=>SND.warp()},{t:3.7,f:()=>{SND.boom(player.pos);GAME.shake=1;GAME.big('決 戦','北洋水師旗艦「定遠」','#ffd24a');this.say('敵旗艦、定遠',3,'#ffd24a');}});},
   // 後半: 潜遠を呼び戻して輪を組み直す
   reform(b){const n=(SC.re[GAME.opt.diff]||0)-b.ring.live().length;let c=0;const f=vF(b.q),h=b.pos.clone().addScaledVector(vU(b.q),260);if(n<1)return;const w=new Warp(this.scene,h,f,95);w.t=-.1;this.holes.push(w);SND.warp();for(let k=0;k<SC.n&&c<n;k++){if(b.ring.S.some(s=>s.k==k&&s.alive))continue;const u=new USub(b.ring,k);u.born(h,f,1.2+c*.3);this.ships.push(u);c++;}},
@@ -56451,6 +56453,114 @@ Object.assign(Raid.prototype,{
   spawnNov(){const p=player,v=p.vel,a=(p.v>120?Math.atan2(-v.z,v.x):GAME.cy)+gauss()*.4,D=rand(1100,1600)+p.v*1.4,x=p.x+Math.cos(a)*D,z=p.z-Math.sin(a)*D;for(const s of this.ships)if(Math.hypot(s.x-x,s.z-z)<330)return false;
     const th=a+Math.PI,f=V3(Math.cos(th),0,-Math.sin(th)),s=new RNov(x,z,th,NNAME[(this.nvN=(this.nvN||0)+1)%2?0:1]);this.holes.push(new Warp(scene,V3(x,14,z).addScaledVector(f,30),f,100));s.warp={t:0};s.g.visible=false;SND.warp();this.ships.push(s);if(this.nvN==1)PENDING.push({t:2.6,f:()=>this.say('見張りより報告。敵艦は、円形',3)});return true;}
 });
+
+// ===== 大破: 沈む艦がちぎれる =====  砲塔・煙突・マスト・艦橋が飛び散り、船体が折れる
+// 元の形の三角形を「折れ目」と「箱」で分け、境目は描画のときにギザギザに切る。モデル側の準備は要らない
+// 宇宙と「2194年の松島、海へ」では必ず、ふつうの海戦では弾薬庫の誘爆のときだけ起こる
+const WC={life:[11,15],max:42,             // 宇宙で残る秒数・同時に残す破片の数
+  pow:{main:1.45,torp:1.5,ram:1.5,shock:1.1,sm6:1.05,sec:.85}, // 飛び散る勢い(武器別)
+  sink:[12,26],g:15};                       // 海上: 半分になった船体が沈む秒数[2194年, 海戦]・重力
+// deck=甲板の高さ top=これより上で箱に入らないもの(索具)は消える cut=折れる位置の候補 box=飛ぶ部分 loose=砲など別部品
+const WDEF={
+  ship:{deck:x=>x>-15?7.2:4.5,top:12.2,cut:[-13,-2,11,23],box:[[5.6,12.3,8.3,18,-2.7,2.7],[-12.2,-5.6,7.5,40,-12,12],[14,20.7,7.5,12.6,-7,7],[-5.6,5.4,7.4,9.7,-8.3,8.3]],loose:o=>[[o.T]]},
+  teien:{deck:()=>4.8,top:11.5,cut:[-17,-1,14],box:[[-6.6,3.6,8,15,-2,2],[19.5,26.2,9.6,34,-10,10],[-29,-22,5.6,34,-10,10],[4,19.4,8.5,12,-10,10]],loose:o=>[[o.t[0],o.g[0]],[o.t[1],o.g[1]],[o.e[0]],[o.e[1]]]},
+  nov:{deck:()=>1.6,top:9.5,cut:[-1],box:[[.4,4.4,4.8,13,5.2,9.6],[.4,4.4,4.8,13,-9.6,-5.2],[-7,-3.5,5.2,16,-4,4]],loose:o=>[[o.gun]]},
+  rairyu:{deck:()=>1.7,top:4.2,cut:[-5,1.5],box:[[4.9,7.4,2.3,6.6,-1.5,1.5],[2.3,4.9,2.6,9,-1.5,1.5]],loose:o=>[[o.t1,o.g1],[o.tt]]},
+  senen:{deck:()=>2,top:5,cut:[-8,9],box:[[-3.2,5,2.4,12.5,-2.2,2.2]],loose:()=>[]}};
+const wkType=s=>s.boss?'teien':s.nv?'nov':s.tb?'rairyu':s.sub?'senen':'ship';
+const WGLSL=`uniform vec3 uLo[4];uniform vec3 uHi[4];uniform vec2 uCut;uniform float uTop,uId,uHeat,uSd;
+  float jag(vec3 p){float a=p.y*1.15+p.z*.55+uSd,b=p.z*1.5-p.y*.8+uSd*2.;return abs(fract(a*.31)-.5)*2.6+abs(fract(b*.83)-.5)*1.1+abs(fract(p.y*1.9+p.z*2.3)-.5)*.5-1.1;}
+  float rid(vec3 p,out float e){e=9.;for(int i=0;i<4;i++)if(all(greaterThan(p,uLo[i]))&&all(lessThan(p,uHi[i]))){e=(p.y-uLo[i].y)*2.6+.35;return 10.+float(i);}
+    if(p.y>uTop)return -1.;float x=p.x+jag(p);e=min(abs(x-uCut.x),abs(x-uCut.y));return step(uCut.x,x)+step(uCut.y,x);}`;
+const WRECK={L:[],D:[],geo:new Map(),deb:new Map(),
+  mat(ship,U,id){const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:.12,side:id===null&&ship?ship.mat.side:THREE.DoubleSide});patchFog(m,{uBurn:U.uBurn});if(ship)m.emissive.copy(ship.mat.emissive);if(id===null)return m;
+    const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,U,{uId:{value:id}});s.fragmentShader=s.fragmentShader.replace('void main() {',WGLSL+'\nvoid main() {\nfloat wE;if(abs(rid(vLp,wE)-uId)>.5)discard;')
+      .replace('#include <color_fragment>','#include <color_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb*=.22;diffuseColor.rgb*=mix(.25,1.,smoothstep(.3,3.2,wE));')
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(7.,1.7,.22)*uHeat*(1.-smoothstep(.0,1.5,wE))*(.35+n3(vLp*1.7));');};m.customProgramCacheKey=()=>'wreck';return m;},
+  uni(def,cut){const v=(i,j)=>def&&def.box[i]?V3(...[0,2,4].map(k=>def.box[i][k+j])):V3(1e5,1e5,1e5);return{uBurn:{value:.5},uLo:{value:[0,1,2,3].map(i=>v(i,0))},uHi:{value:[0,1,2,3].map(i=>v(i,1))},uCut:{value:new THREE.Vector2(cut[0],cut[1]===undefined?1e5:cut[1])},uTop:{value:def?def.top:0},uHeat:{value:1},uSd:{value:rand(20)}};},
+  // 破断面の絵: 暗い船内に甲板と肋骨の線、奥で燃える火
+  capTex(){if(this.ct)return this.ct;const mk=f=>{const c=document.createElement('canvas');c.width=512;c.height=256;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
+    const map=mk(x=>{x.fillStyle='#15110f';x.fillRect(0,0,512,256);x.strokeStyle='#5b5149';for(const y of[62,118,176]){x.lineWidth=7;x.beginPath();x.moveTo(0,y);x.lineTo(512,y+rand(-5,5));x.stroke();}x.lineWidth=4;for(let i=1;i<9;i++){x.beginPath();x.moveTo(i*57,rand(40));x.lineTo(i*57+rand(-9,9),256);x.stroke();}for(let i=0;i<60;i++){x.fillStyle=`rgba(${rand(60,120)|0},${rand(50,90)|0},${rand(40,70)|0},.5)`;x.fillRect(rand(512),rand(256),rand(4,26),rand(3,12));}});
+    const em=mk(x=>{x.fillStyle='#000';x.fillRect(0,0,512,256);for(let i=0;i<26;i++){const a=rand(512),b=rand(30,250),r=rand(18,62),g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,'rgba(255,150,40,.85)');g.addColorStop(.5,'rgba(190,50,6,.4)');g.addColorStop(1,'rgba(60,8,0,0)');x.fillStyle=g;x.fillRect(0,0,512,256);}x.fillStyle='rgba(0,0,0,.8)';for(const y of[60,116,174])x.fillRect(0,y,512,9);for(let i=1;i<9;i++)x.fillRect(i*57-3,0,6,256);});return this.ct=[map,em];},
+  capMat(){const[a,b]=this.capTex(),m=new THREE.MeshStandardMaterial({map:a,emissiveMap:b,emissive:new THREE.Color(3.4,3.4,3.4),roughness:1,side:THREE.DoubleSide});patchFog(m);return m;},
+  // 折れ目での船体の断面を、頂点の広がりから作る
+  cap(T,def,hull,x){const K=T+'c'+x;if(this.geo.has(K))return this.geo.get(K);const p=hull.attributes.position,dk=def.deck(x),n=9;let lo=9;const w=new Float32Array(n);for(const pass of[0,1])for(let i=0;i<p.count;i++){const y=p.getY(i);if(Math.abs(p.getX(i)-x)>3.5||y>dk+.2)continue;if(!pass)lo=Math.min(lo,y);else{const k=clamp(Math.floor((y-lo)/(dk-lo)*n),0,n-1);w[k]=Math.max(w[k],Math.abs(p.getZ(i)));}}
+    for(let k=1;k<n;k++)if(w[k]<w[k-1]*.8)w[k]=w[k-1];const V=[],U=[],I=[],W=Math.max(...w,1);for(let k=0;k<=n;k++){const y=lerp(lo+.15,dk-.12,k/n),z=.95*(k?k<n?(w[k-1]+w[k])/2:w[n-1]:w[0]*.55);V.push(0,y,-z,0,y,z);U.push(.5-z/W/2,k/n,.5+z/W/2,k/n);if(k){const a=k*2;I.push(a-2,a-1,a,a,a-1,a+1);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();this.geo.set(K,g);return g;},
+  // 部分に触れる三角形だけを抜き出した形(頂点は元と共有)。一度作ったら使い回す
+  part(K,g,def,cut,id){if(this.geo.has(K))return this.geo.get(K);const p=g.attributes.position.array,ix=g.index.array,o=[],M=2.4;let a,b,B=null;if(id>=10)B=def.box[id-10];else{a=id?cut[id-1]:-1e5;b=id<cut.length?cut[id]:1e5;}
+    for(let i=0;i<ix.length;i+=3){const u=ix[i]*3,v=ix[i+1]*3,w=ix[i+2]*3,x0=Math.min(p[u],p[v],p[w]),x1=Math.max(p[u],p[v],p[w]),y0=Math.min(p[u+1],p[v+1],p[w+1]),y1=Math.max(p[u+1],p[v+1],p[w+1]);
+      if(B){if(x1<B[0]||x0>B[1]||y1<B[2]||y0>B[3])continue;const z0=Math.min(p[u+2],p[v+2],p[w+2]),z1=Math.max(p[u+2],p[v+2],p[w+2]);if(z1<B[4]||z0>B[5])continue;}else{if(x1+M<a||x0-M>b||y0>def.top)continue;}o.push(ix[i],ix[i+1],ix[i+2]);}
+    const n=new THREE.BufferGeometry();for(const k in g.attributes)n.setAttribute(k,g.attributes[k]);n.setIndex(new THREE.BufferAttribute(new Uint32Array(o),1));n.boundingSphere=g.boundingSphere;this.geo.set(K,n);return n;},
+  // 最初の1隻で引っかからないよう、見えない板で描画の準備だけ済ませておく
+  warm(sc){if(this.deb.has(sc))return;const g=new THREE.PlaneGeometry(.01,.01);g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(12),3));for(const m of[this.mat(null,this.uni(null,[0]),-9),this.capMat()]){const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.receiveShadow=true;o.scale.setScalar(.001);o.position.y=-50;sc.add(o);}
+    const d=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.09,.62),new THREE.MeshStandardMaterial({color:0x5a544d,roughness:.7,metalness:.4}),500);patchFog(d.material);d.frustumCulled=false;d.castShadow=true;d.count=0;sc.add(d);this.deb.set(sc,d);},
+  brk(s,at,kind,pw0){if(s.wk||!SHIPGEO)return;s.wk=true;const T=wkType(s),def=WDEF[T],sc=SP&&GAME.space?SP.scene:scene,sea=!GAME.space||!!GAME.raid,big=!!GAME.space;this.warm(sc);
+    const Z=T=='rairyu'?.62:T=='senen'?.8:1,pow=(pw0||WC.pow[kind]||1)*(s.boss?1.25:1);
+    // 見えている細かさの形を使う。宇宙戦の最後の1隻は寄って見せるので最も細かい形
+    let li=Math.max(0,s.lod.findIndex(l=>l.G.visible));if(big&&!GAME.raid&&SP.fin==s&&li){const a=s.lod[li],b=s.lod[0],cp=(x,y)=>{if(x&&y){y.rotation.copy(x.rotation);y.position.copy(x.position);}};li=0;for(const k of['T','gun','t1','g1','tt'])cp(a[k],b[k]);for(const k of['t','g','e'])if(a[k]&&b[k])b[k].forEach((o,i)=>cp(a[k][i],o));}
+    const lod=s.lod[li],Gs=[lod.G,lod.D].filter(Boolean);s.g.updateMatrixWorld(true);let hull=null;for(const G of Gs)G.traverse(o=>{if(o.isMesh&&(!hull||o.geometry.index.count>hull.geometry.index.count))hull=o;});
+    const HM=hull.matrixWorld,HI=HM.clone().invert(),HQ=new THREE.Quaternion().setFromRotationMatrix(HM),toL=v=>v.clone().applyMatrix4(HI),toW=v=>v.clone().applyMatrix4(HM);
+    // 折れる位置: 当たった所にいちばん近い候補。大きな力なら三つに割れる
+    const hx=at?toL(at).x:rand(-15,15),C=[...def.cut].sort((a,b)=>Math.abs(a-hx)-Math.abs(b-hx));let cut=[];const split=kind=='main'||kind=='torp'||kind=='ram'||s.boss||s.nv||s.isPlayer||!kind||Math.random()<.6;
+    if(split){cut=[C[0]];const c2=C.filter(c=>Math.abs(c-C[0])>=20);if(c2.length&&(s.boss||Math.random()<(big?.34:.12)))cut.push(c2[c2.length-1]);cut.sort((a,b)=>a-b);}
+    const U=this.uni(def,cut.length?cut:[1e5]),W={s,U,sc,sea,t:0,cm:null,plain:this.mat(s,U,null),mats:[]},V=s.fl?V3(s.fl.x,Math.max(10,s.fl.vy*.8),s.fl.z):s.vel.clone(),up=sea?V3(0,1,0):vU(HQ),ax=vF(HQ),lt=V3(0,0,1).applyQuaternion(HQ),P=[];W.mats.push(W.plain);
+    const bnd=T=='ship'||T=='teien'?47:T=='senen'?33:T=='nov'?15:21,blast=toW(V3(clamp(cut.length?cut[0]:hx,-bnd,bnd)*.8,-3,0));
+    const add=(c,type)=>{const G=new THREE.Group();G.position.copy(toW(c));G.quaternion.copy(HQ);sc.add(G);G.updateMatrixWorld(true);const p={W,G,c,type,v:V.clone(),w:V3(),t:0,life:rand(...WC.life),fire:rand(3,7),Z};P.push(p);return p;};
+    const put=(p,o)=>{const m=p.G.matrixWorld.clone().invert().multiply(o.matrixWorld);m.decompose(o.position,o.quaternion,o.scale);p.G.add(o);},shape=(p,id)=>{const m=this.mat(s,U,id);W.mats.push(m);const o=new THREE.Mesh(this.part([T,s.team,li,cut.join(),id].join('_'),hull.geometry,def,cut,id),m);o.castShadow=o.receiveShadow=li<2;o.position.copy(p.c).negate();p.G.add(o);};
+    // 船体
+    const H=[];for(let i=0;i<=cut.length;i++){const a=i?cut[i-1]:-bnd,b=i<cut.length?cut[i]:bnd,p=add(V3((a+b)/2,0,0),'hull');p.half=(b-a)/2;p.end=!cut.length?0:i==0?-1:i==cut.length?1:0;shape(p,i);H.push(p);
+      for(const e of[i&&a,i<cut.length&&b])if(e!==false&&e!==0||e===0&&cut.length){if(!cut.includes(e))continue;W.cm=W.cm||this.capMat();const m=new THREE.Mesh(this.cap(T,def,hull.geometry,e),W.cm);m.position.set(e+(e==a?1.7:-1.7)-p.c.x,0,0);p.G.add(m);}
+      const k=cut.length?(i-cut.length/2)/(cut.length/2):0;p.v.addScaledVector(ax,k*rand(7,12)*pow*(big?1:.35)).addScaledVector(up,(sea?(big?rand(9,20):rand(1,3)):rand(-4,7))*pow*(p.end?1:1.25));
+      p.w.copy(lt).multiplyScalar((p.end||(Math.random()<.5?-1:1)*.6)*rand(.22,.5)*pow*(big?1:.25)).addScaledVector(ax,gauss()*.3*(big?1:.15));if(!sea)p.w.addScaledVector(V3(gauss(),gauss(),gauss()),.1);}
+    const inH=x=>{let i=0;while(i<cut.length&&x>cut[i])i++;return H[i];};
+    // 煙突・マスト・艦橋など
+    const fly=(p,k)=>{const d=p.G.position.clone().sub(blast);d.addScaledVector(up,-d.dot(up)).multiplyScalar(1/(d.length()||1));p.v.addScaledVector(d,rand(8,24)*pow*k).addScaledVector(up,(sea?rand(24,46):rand(18,44))*pow*k).add(V3(gauss(),gauss(),gauss()).multiplyScalar(6*k));const a=V3(gauss(),gauss()*.5,gauss()).normalize();p.w.copy(a).multiplyScalar(rand(1.1,3.4)*(k>.6?1:.6));},kk=big?1:.55;
+    def.box.forEach((b,i)=>{const p=add(V3((b[0]+b[1])/2,Math.min((b[2]+b[3])/2,b[2]+9),(b[4]+b[5])/2),'part');shape(p,10+i);fly(p,kk*(b[3]-b[2]>20?.75:1));});
+    // 砲塔
+    const used=new Set(),bx=new THREE.Box3();for(const L of def.loose(lod)){const M=L.filter(Boolean);if(!M.length)continue;bx.makeEmpty();for(const m of M){bx.expandByObject(m);used.add(m);}const p=add(toL(bx.getCenter(V3())),'gun');for(const m of M){const o=m.clone(true);o.matrixWorld.copy(m.matrixWorld);o.traverse(q=>{if(q.isMesh)q.material=W.plain;});put(p,o);}p.r=bx.getSize(V3()).length()/2;fly(p,kk*1.25);}
+    // 残りの部品(副砲・舵・あとづけの装備)は、近い側の船体についていく
+    const rest=(m,own)=>{if(!m.visible)return;bx.setFromObject(m);if(bx.isEmpty())return;const p=inH(toL(bx.getCenter(V3())).x);if(own){p.G.attach(m);return;}const o=m.clone(true);o.matrixWorld.copy(m.matrixWorld);if(o.isMesh&&o.material==s.mat)o.material=W.plain;put(p,o);};
+    for(const G of Gs)for(const m of[...G.children])if(m!=hull&&!used.has(m))rest(m,false);
+    const skip=new Set([s.sv&&s.sv.m,s.disc,...s.lod.flatMap(l=>[l.G,l.D])]);for(const R of[s.g,s.disc])if(R)for(const m of[...R.children])if(!skip.has(m))rest(m,true);
+    for(const l of s.lod){l.G.parent&&l.G.parent.remove(l.G);if(l.D&&l.D.parent)l.D.parent.remove(l.D);}
+    s.fires=[];s.smokeT=1e9;W.P=P;this.L.push(...P);while(this.L.length>WC.max){const i=this.L.findIndex(p=>p.type!='hull');this.drop(this.L.splice(Math.max(0,i),1)[0]);}
+    // 破れた鉄板と、折れ目からの火花
+    const n=(big?26:14)*Z*(s.boss?2:1);for(let i=0;i<n;i++){const q=toW(V3(rand(-bnd,bnd)*.9,rand(0,7)*Z,rand(-6,6)*Z)),z=rand(.7,3.6)*Z;this.D.push({sc,sea,p:q,v:V.clone().add(V3(gauss(),gauss(),gauss()).multiplyScalar(16*pow)).addScaledVector(up,rand(8,44)*pow*kk),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(rand(6),rand(6),rand(6))),a:V3(gauss(),gauss(),gauss()).normalize(),w:rand(2,9),z,t:0,l:rand(5,9)});}if(this.D.length>480)this.D.splice(0,this.D.length-480);
+    for(const c of cut)for(let i=0;i<34;i++){const a=rand(6.28),y=Math.sin(a),z=Math.cos(a),q=toW(V3(c,1+y*5*Z,z*7*Z)),v=rand(14,60)*pow*kk;FX.add(q.x,q.y,q.z,V.x+up.x*y*v+lt.x*z*v+gauss()*9,V.y+up.y*y*v+lt.y*z*v+gauss()*9,V.z+up.z*y*v+lt.z*z*v+gauss()*9,{l:rand(.5,1.7),s0:rand(1,2.4),s1:.4,c:[9,3.6,.8],a:1,glow:1,gv:sea?12:0,dr:.3});}
+    if(cut.length)SND.tear(toW(V3(cut[0],2,0)));},
+  // 2度目の爆発で破片をもう一押しする
+  kick(s){for(const p of this.L)if(p.W.s==s){const d=p.G.position.clone().sub(s.pos),l=d.length()||1;p.v.addScaledVector(d,rand(9,17)/l);p.w.multiplyScalar(1.5);p.fire=p.t+rand(2,4);}},
+  free(W){for(const m of W.mats)m.dispose();if(W.cm)W.cm.dispose();},
+  drop(p){p.G.parent&&p.G.parent.remove(p.G);const W=p.W;W.P=W.P.filter(q=>q!=p);if(!W.P.length)this.free(W);},
+  clear(){for(const p of[...this.L])this.drop(p);this.L=[];this.D=[];for(const m of this.deb.values())m.count=0;},
+  step(dt){if(!dt)return;const q=new THREE.Quaternion(),load=clamp(18/(this.L.length+1),.25,1),Wd=new Set();
+    for(const p of this.L){const W=p.W,G=p.G,v=p.v,c=G.position;p.t+=dt;if(!Wd.has(W)){Wd.add(W);W.t+=dt;W.U.uHeat.value=Math.exp(-W.t*.22)*(.85+Math.sin(W.t*23)*.12);if(W.cm)W.cm.emissive.setScalar(3.6*Math.exp(-W.t*.16));if(!W.kd&&GAME.space&&!W.sea&&W.s.dead){W.kd=1;this.kick(W.s);}}
+      const wa=p.w.length();if(wa>1e-4&&!p.wet)G.quaternion.premultiply(q.setFromAxisAngle(p.w.clone().multiplyScalar(1/wa),wa*dt));
+      if(!W.sea){v.multiplyScalar(1-dt*.12);c.addScaledVector(v,dt);const e=p.life-p.t;if(e<.5){G.scale.setScalar(Math.max(.01,e/.5));if(!p.pop&&p.type=='hull'){p.pop=1;fx.hit(c,true);SND.hit(c,true);}}if(e<=0)p.end2=1;}
+      else if(!p.wet){v.y-=WC.g*dt;c.addScaledVector(v,dt);if(c.y<(p.type=='hull'?.5:-1)&&v.y<0){p.wet=1;p.t2=0;const big=p.type=='hull';for(let i=0,n=big?(v.y<-8?5:2):p.r>5?2:1;i<n;i++)fx.splash(c.x+gauss()*(big?p.half*.6:2),c.z+gauss()*(big?p.half*.6:2),big||p.type=='gun');SND.splash(c,big);
+            p.vy=v.y*(big?.22:.4);if(big){const f=vF(G.quaternion),h=V3(f.x,0,f.z);if(h.length()<.05)h.set(1,0,0);p.h=lookQ(h.normalize(),V3(0,1,0));p.roll=p.end?gauss()*.5:(Math.random()<.5?-1:1)*2.5;p.y0=c.y;}}}
+      else{p.t2+=dt;v.x*=Math.exp(-dt*.9);v.z*=Math.exp(-dt*.9);c.x+=v.x*dt;c.z+=v.z*dt;
+        if(p.type=='hull'){const TT=WC.sink[GAME.space?0:1]*(p.W.s.boss?1.5:1),u=p.t2/TT;p.vy=p.vy*Math.exp(-dt*2.2)+(-c.y-u*u*10)*dt*3.2;if(u>.6)p.vy=Math.min(p.vy,-(u-.57)*24);c.y+=p.vy*dt;
+          // 折れた側から沈み、反対の端が持ち上がる
+          const k=Math.min(1.25,Math.pow(u,.9)*2.1),t=p.h.clone().multiply(q.setFromEuler(new THREE.Euler(p.roll*Math.min(1,u*1.6),0,p.end*k,'ZYX')));G.quaternion.slerp(t,1-Math.exp(-dt*1.3));
+          if(u<.95&&Math.random()<dt*16*load)fx.bubble(c.x+gauss()*p.half*.7,c.z+gauss()*p.half*.7,1.3);if(c.y<-58||u>2)p.end2=1;}
+        else{p.vy+=(-7-p.vy)*Math.min(1,dt*1.5);c.y+=p.vy*dt;G.quaternion.premultiply(q.setFromAxisAngle(p.w.clone().normalize(),wa*.25*dt));if(c.y<-26)p.end2=1;}
+        // 残骸も体当たりで蹴飛ばせる
+        if(GAME.raid&&player&&player.alive&&player.v>RC.ram&&p.type=='hull'&&c.y>-9&&Math.hypot(c.x-player.x,c.z-player.z)<p.half+16&&!(p.kt>GAME.time)){p.kt=GAME.time+1;p.wet=0;v.copy(player.vel).multiplyScalar(.5);v.y=rand(26,44);p.w.set(gauss(),gauss()*.4,gauss()).normalize().multiplyScalar(rand(1.4,3));fx.boom(c);SND.land(c,2);GAME.shake=Math.max(GAME.shake,.9);}}
+      // 火と煙の尾
+      if(p.t<p.fire&&c.y>-3){const r=dt*load*(p.type=='hull'?15:20);if(Math.random()<r){const a=p.type=='hull'?V3(rand(-p.half,p.half)*.9,rand(2,6)*p.Z,rand(-4,4)*p.Z).applyQuaternion(G.quaternion).add(c):c,S=(p.type=='hull'?1.5:1)*p.Z,V=v;if(a.y>0||!W.sea){FX.add(a.x,a.y,a.z,V.x*.85+gauss()*2,V.y*.85+(W.sea?rand(2,6):gauss()*2),V.z*.85+gauss()*2,{l:rand(.4,1),s0:4.5*S,s1:2*S,c:[4.4,1.5,.28],c2:[1.8,.28,.02],a:.8,glow:1,dr:.6});FX.add(a.x,a.y,a.z,V.x*.4+gauss()*2,V.y*.4+(W.sea?rand(3,8):gauss()*2),V.z*.4+gauss()*2,{l:rand(1.8,4),s0:4*S,s1:rand(12,20)*S,c:[.1,.09,.085],c2:[.26,.25,.24],a:.55,dr:.5});}}}
+      if(!isFinite(c.x+c.y+c.z+G.quaternion.x))p.end2=1;}
+    if(this.L.some(p=>p.end2))this.L=this.L.filter(p=>p.end2?(this.drop(p),false):true);
+    for(const m of this.deb.values())m.count=0;const o=this.o3||(this.o3=new THREE.Object3D());let k=0,m=null;for(const d of this.D){d.t+=dt;if(d.sea){d.v.y-=WC.g*dt;d.v.x*=1-dt*.25;d.v.z*=1-dt*.25;if(d.p.y<0){d.t=99;if(Math.random()<.3)fx.bubble(d.p.x,d.p.z,.8);continue;}}d.p.addScaledVector(d.v,dt);d.q.premultiply(q.setFromAxisAngle(d.a,d.w*dt));m=this.deb.get(d.sc);if(!m||k>=500)continue;o.position.copy(d.p);o.quaternion.copy(d.q);o.scale.setScalar(d.z*Math.min(1,Math.max(.01,(d.l-d.t)*2)));o.updateMatrix();m.setMatrixAt(k++,o.matrix);m.count=k;}
+    if(m)m.instanceMatrix.needsUpdate=true;if(this.D.length)this.D=this.D.filter(d=>d.t<d.l);}
+};
+// 船体が裂ける音
+SND.tear=function(p){this.burst(p,{type:'bandpass',f:520,fe:.35,d:1.9,v:1.5,at:.05,big:1,min:.45});this.burst(p,{type:'bandpass',f:1700,fe:.3,d:.9,v:.8,at:.12,big:1,min:.4});setTimeout(()=>this.burst(p,{type:'bandpass',f:300,fe:.5,d:2.2,v:1.1,at:.2,big:1,min:.4}),420);};
+// 沈む瞬間に割り込む。宇宙側の艦は hurt、海の艦は lose で沈む
+for(const C of[SShip,SNov,SRairyu,USub]){const f=C.prototype.hurt;C.prototype.hurt=function(a,p,from,kind){const w=this.alive;f.call(this,a,p,from,kind);if(w&&!this.alive)WRECK.brk(this,from?p:null,kind);};}
+{const f=RShip.prototype.hurt;RShip.prototype.hurt=function(a,p,from,kind){this.hp0=p;this.hk=kind;f.call(this,a,p,from,kind);};
+ const g=Ship.prototype.lose;Ship.prototype.lose=function(c,from,boom){const w=this.alive;g.call(this,c,from,boom);if(w&&!this.alive&&(GAME.raid||boom))WRECK.brk(this,GAME.raid?this.hp0:this.toWorld(V3(-20,0,0)),GAME.raid?this.hk:'',GAME.raid?0:1);};}
 
 // ===== 定遠の登場ムービー =====  裂け目から潜遠5隻が飛び出し、定遠が現れ、輪を組んで主砲を向ける
 const AT={hole:1.3,sub:3.6,tei:6.2,ring:9.8,gun:13.1,end:16}; // 場面の時刻[秒]
