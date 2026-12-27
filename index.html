@@ -23,7 +23,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0 0 22px;font
 .cr{margin:10px 0 0;font-size:11px;line-height:1.5;color:#a5a498}.cr a{color:inherit}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
-<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.10　2026-12-27</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
+<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.11　2026-12-27</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
 <div class="row"><span>戦闘</span><div data-g="mode"><button value="duel" aria-pressed="false">一騎打ち</button><button value="fleet" aria-pressed="true">艦隊戦</button><button value="grand" aria-pressed="false">大海戦</button><button value="space" aria-pressed="false">宇宙戦 2194（試作）</button><button value="raid" aria-pressed="false">2194年の松島、海へ（試作）</button><button value="teien" aria-pressed="false">決戦・定遠（試作）</button></div></div>
 <div class="row"><span>敵の腕前</span><div data-g="diff"><button value="easy" aria-pressed="false">新兵</button><button value="mid" aria-pressed="true">水兵</button><button value="hard" aria-pressed="false">古参兵</button></div></div>
 <div class="row tm"><span>時刻</span><div data-g="time"><button value="day" aria-pressed="true">昼</button><button value="dusk" aria-pressed="false">夕暮れ</button><button value="mist" aria-pressed="false">朝もや</button></div></div>
@@ -54918,7 +54918,7 @@ const flightT=(v,d,h)=>d/(v*Math.cos(elevFor(v,d,h)));
 
 function flagTex(team){const c=document.createElement('canvas');c.width=768;c.height=512;const x=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
   if(team==0){const im=new Image();im.onload=()=>{x.drawImage(im,0,0,768,512);t.needsUpdate=true;};im.src='data:image/svg+xml;base64,'+$('#ensign').textContent.trim();} // 旭日旗 = data/Naval_Ensign_of_Japan.svg
-  else{x.fillStyle='#15161a';x.fillRect(0,0,768,512);x.fillStyle='#d9a531';x.fillRect(0,176,768,160);}
+  else{x.fillStyle='#f1eee4';x.fillRect(0,0,768,512);x.fillStyle='#121316';x.fillRect(0,155,768,202);} // 大中黒の旗(白・黒・白)。幕末に日の丸と並ぶ総船印の候補だった図柄
   return t;}
 const FLAG={L:4.8,H:3.2,nx:14,ny:4,top:[-50.2,11.65],dir:[.302,-.953]}; // 旗竿の上端と、下向きの傾き
 const FLAGT=[];
