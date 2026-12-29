@@ -4,7 +4,13 @@
 
 **▶ 遊ぶ: https://ta2ya225.github.io/crazy-matsushima/**
 
-## PV（1分7秒・音が出ます）
+## PV2（2分6秒・音が出ます）
+
+[![松島海戦 PV2を再生する](media/pv2_thumb.jpg)](https://ta2ya225.github.io/crazy-matsushima/media/pv2.mp4)
+
+画像を押すと再生します（約95MB）。定遠・キアサージ・ドレッドノート・アーレイバークが登場します。
+
+## 最初のPV（1分7秒・音が出ます）
 
 [![松島海戦 PVを再生する](media/pv_thumb.jpg)](https://ta2ya225.github.io/crazy-matsushima/media/pv.mp4)
 
@@ -62,7 +68,7 @@
 
 3Dモデルは Codex（OpenAI）、ドレッドノートの3Dモデルとプログラムは Claude（Anthropic）で作りました。
 
-3D描画に [three.js](https://threejs.org/)（MIT License）を使っています。海戦の曲は「勇敢なる水兵」（奥好義 作曲）を独自に編曲したものです。アーレイバーク戦の曲は「ワルキューレの騎行」（ワーグナー 作曲、ウィリアム・H・サンテルマン 編曲）で、[アメリカ海兵隊バンドの1984年の公開音源](https://www.marineband.marines.mil/Audio-Resources/Marine-Band-Albums/The-Bicentennial-Collection/Historic-Soloists-Continued/)を加工して使っています。宇宙戦と水上戦闘、PVの曲は行進曲「軍艦」（瀬戸口藤吉 作曲）で、[海上自衛隊東京音楽隊の公開音源](https://www.mod.go.jp/msdf/tokyoband/gunkan-3.html)を加工して使っています。
+3D描画に [three.js](https://threejs.org/)（MIT License）を使っています。海戦の曲は「勇敢なる水兵」（奥好義 作曲）を独自に編曲したものです。アーレイバーク戦とPV2後半の曲は「ワルキューレの騎行」（ワーグナー 作曲、ウィリアム・H・サンテルマン 編曲）で、[アメリカ海兵隊バンドの1984年の公開音源](https://www.marineband.marines.mil/Audio-Resources/Marine-Band-Albums/The-Bicentennial-Collection/Historic-Soloists-Continued/)を加工して使っています。宇宙戦と水上戦闘、PVの曲は行進曲「軍艦」（瀬戸口藤吉 作曲）で、[海上自衛隊東京音楽隊の公開音源](https://www.mod.go.jp/msdf/tokyoband/gunkan-3.html)を加工して使っています。
 
 ドレッドノート戦の曲は「British grenadiers march」（イギリスの伝承曲、[Merry bad ending 編曲、OpenTracks](https://opentracks.com/bgm/detail/4520)）を加工したものです。キアサージ戦の曲は「星条旗よ永遠なれ」（スーザ 作曲）で、[アメリカ海兵隊バンドの2017年の演奏](<https://commons.wikimedia.org/wiki/File:Sousa%27s_%22The_Stars_and_Stripes_Forever%22_-_United_States_Marine_Band_(2017).mp3>)（公有）を加工したものです。
 
