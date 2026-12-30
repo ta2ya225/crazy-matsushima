@@ -29,7 +29,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0 0 22px;font
 .bgos{position:sticky;bottom:-28px;margin:0 -28px -28px;padding:10px 28px 20px;background:#0d171b;display:grid;grid-template-columns:1.5fr 1fr;gap:8px}.bgos .sub{margin:0}#bosses{left:0;top:0;bottom:0;width:min(430px,94vw);overflow:auto;padding:20px 28px 28px;display:flex;flex-direction:column;gap:14px}#blist{display:grid;grid-template-columns:1fr 1fr;gap:6px}#blist button{padding:10px 12px;text-align:left;background:rgba(238,233,220,.10)}#blist button:hover{background:rgba(238,233,220,.2)}#blist button[aria-pressed=true]{background:#eee9dc;color:#0d171b}#blist b{display:block;font-size:15px}#blist i{font-style:normal;font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}#bosses h2{margin:6px 0 0;font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:800;font-size:38px;line-height:1.2;letter-spacing:.05em}#bcls{margin:4px 0 0;font-size:13px;color:#ffcf6a}#btext{margin:0;font-size:14px;line-height:1.7;color:#dddacd}#bosses dl{margin:0;gap:0;font-size:13px}#bosses dt,#bosses dd{padding:6px 0;border-bottom:1px solid rgba(238,233,220,.1)}#bosses dt{padding-right:14px}.look #bosses{display:none}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
-<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.26　2026-12-30</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
+<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.27　2026-12-30</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
 <div class="row"><span>戦闘</span><div data-g="mode"><button value="duel" aria-pressed="false">一騎打ち</button><button value="fleet" aria-pressed="true">艦隊戦</button><button value="grand" aria-pressed="false">大海戦</button><button value="space" aria-pressed="false">宇宙戦 2194（試作）</button><button value="sea" aria-pressed="false">水上戦闘（2194年）</button><button value="raid" aria-pressed="false">水上戦闘無双</button></div></div>
 <div class="row"><span>敵の腕前</span><div data-g="diff"><button value="easy" aria-pressed="false">新兵</button><button value="mid" aria-pressed="true">水兵</button><button value="hard" aria-pressed="false">古参兵</button></div></div>
 <div class="row tm"><span>時刻</span><div data-g="time"><button value="day" aria-pressed="true">昼</button><button value="dusk" aria-pressed="false">夕暮れ</button><button value="mist" aria-pressed="false">朝もや</button></div></div>
@@ -56392,7 +56392,9 @@ const LC={ // 調整用の数値
   hull:36,dm:.14,hp:14,tn:1.5,gun:.22,   // 船体・魚雷1本の威力の倍率・撃ち落とされにくさ・追尾の曲がり[rad/s]・37mm砲の発射間隔
   v:[330,430],R:[620,860],turn:1.9,  // 宇宙: 突撃と離脱の速さ[m/s]・魚雷を放つ距離・旋回[rad/s]
   sea:{hull:26,hp:20,v:[125,165],R:[480,700],turn:.95,max:{easy:4,mid:5,hard:6},p:.38},   // 海上: p=黒松島の代わりに群れが湧く確率
+  one:{easy:1,mid:1},                // 松島の12cm砲1発で沈む腕前(宇宙・海上とも)
   pt:.25};                           // 海上の難しさと定遠の乱入を決める点数(黒松島=1)
+const lcOne=(a,s,from,kind)=>kind=='sec'&&from&&from.isPlayer&&LC.one[GAME.opt.diff]?Math.max(a,s.hull):a;
 let LGEO2=null;
 function loadRairyu(meta,bin){const k=TGEO;loadTeien(meta,bin);LGEO2=TGEO;TGEO=k;}
 // 当たり判定。細い艇なので、見た目より2mほど太らせてある
@@ -56425,7 +56427,7 @@ class SRairyu extends SShip{
     if(this.alive){if(!this.warp){this.steer(dt,this.qT,LC.turn);this.vel.lerp(vF(this.q).multiplyScalar(this.sp||LC.v[0]),1-Math.exp(-dt*2.4));}}
     else{this.dieT+=dt;this.vel.multiplyScalar(Math.exp(-dt*.25));this.q.multiply(new THREE.Quaternion().setFromAxisAngle(V3(.9,.2,.4).normalize(),dt*this.tum*3.2));if(Math.random()<dt*14)fx.hit(this.W(V3(rand(-18,18),1,0)),false);if(this.dieT>.9&&!this.dead){this.dead=true;fx.boom(this.pos);SND.kill(this.pos,false);}}
     this.pos.addScaledVector(this.vel,dt);this.place();this.eD=this.pos.distanceTo(GAME.cam.position)*FOVK;this.look(dt,SPU.uTime.value);this.thrusters(dt,this.alive&&out?(this.boosting?1.3:.8):0,false);this.sv.update(dt);}
-  hurt(a,p,from,kind){if(!this.alive||this.warp||(!from&&a<999))return;if(from)from.stats.dmg+=Math.min(a,this.hull);this.hull-=a;this.burn.value=clamp(1-this.hull/this.hmax,0,.6);if(this.hull>0)return;
+  hurt(a,p,from,kind){if(!this.alive||this.warp||(!from&&a<999))return;a=lcOne(a,this,from,kind);if(from)from.stats.dmg+=Math.min(a,this.hull);this.hull-=a;this.burn.value=clamp(1-this.hull/this.hmax,0,.6);if(this.hull>0)return;
     this.hull=0;this.alive=false;this.tum=rand(.7,1.4)*(Math.random()<.5?-1:1);fx.boom(this.pos);SND.kill(this.pos,false);if(from){tally(from,this);GAME.log.unshift({t:8,a:from.name,at:from.team,b:this.name,bt:this.team,c:{main:'32cm光線砲',sec:'12cm光線砲',torp:'宇宙魚雷',sm6:'誘導弾'}[kind]||''});if(from.isPlayer){GAME.note(this.name+' 撃沈　乗員全員気絶','#ffcf6a');SND.bell();}}}
   remove(){super.remove();this.fm.dispose();this.flag.geometry.dispose();}
 }
@@ -56458,7 +56460,7 @@ class RRairyu extends RShip{
     if(run&&vis&&k>.3){for(const s of[-1,1])if(Math.random()<dt*34*k){const x=this.x+f.x*rand(4,19),z=this.z+f.z*rand(4,19);FX.add(x,.8,z,f.x*this.v*.45-f.z*s*rand(9,24),rand(6,17)*k,f.z*this.v*.45+f.x*s*rand(9,24),{l:rand(.4,.9),s0:2,s1:rand(5,10),c:[1.25,1.3,1.32],a:.6,gv:14,dr:.9});}
       if(Math.random()<dt*18*k)FX.add(this.x-f.x*23,1,this.z-f.z*23,gauss()*4,rand(9,24)*k,gauss()*4,{l:rand(.6,1.2),s0:3,s1:rand(8,14),c:[1.22,1.28,1.32],a:.55,gv:10,dr:.8});}
     if(run&&vis&&this.eD<1500&&Math.random()<dt*7)fx.funnel(this.W(V3(6,5.8,0)),.25);}
-  hurt(a,p,from,kind){super.hurt(a,p,from,kind);this.fires=[];}
+  hurt(a,p,from,kind){super.hurt(lcOne(a,this,from,kind),p,from,kind);this.fires=[];}
   remove(){for(const b of this.plume)b.dispose();super.remove();this.fm.dispose();this.flag.geometry.dispose();}
 }
 for(const C of[SRairyu,RRairyu])Object.assign(C.prototype,{look:Rairyu.look,gun:Rairyu.gun,torps:Rairyu.torps});
@@ -56752,7 +56754,7 @@ Object.assign(Raid.prototype,{
   bossCome(s){const q=this.bossAt();Object.assign(s,{x:q.x,z:q.z,th:q.th,vv:60,oo:0});s.wall.L=[];s.wake.pts=[];this.hole(s);this.say(s.name+'、追ってくる',1,'#ffd24a');},
   // 後半の定遠: 潜遠が海中から浮き上がり、輪に戻る
   reformSea(b){let n=(SC.re[GAME.opt.diff]||0)-b.ring.live().length;for(let k=0;k<SC.n&&n>0;k++){if(b.ring.S.some(s=>s.k==k&&s.alive))continue;const u=new USea(b.ring,k);u.dep=15;u.dived=true;this.ships.push(u);n--;}},
-  bossSunk(s){if(s.ring)for(const u of s.ring.live())u.lose('旗艦に殉ず',null,true);s.off();this.pts+=1;this.bossN++;this.nextBoss=Math.max(this.pts+12,this.bossN<6?BC.pts[this.bossN]:0,this.bossN<6?0:this.pts+BC.next);this.bossUp=false;this.boss=null;if(player.alive)player.hull=SPC.hull;this.flash=.4;GAME.shake=1.5;bgm('gun');SND.bell();GAME.big(s.name+'、撃沈',(s.cause=='乗員全員気絶'?'艦内火災':s.cause)+'　乗員全員気絶','#ffd24a');this.say(s.def.k=='teien'?'敵旗艦、轟沈。応急修理、完了':s.def.k=='burke'?'敵駆逐艦、轟沈。応急修理、完了':s.def.k=='i400'?'敵潜水空母、轟沈。応急修理、完了':s.def.k=='fur'?'敵空母、轟沈。応急修理、完了':'敵戦艦、轟沈。応急修理、完了',3);if(GAME.opt.boss!==undefined&&!GAME.result&&player.alive){GAME.time0=GAME.time;this.nextBoss=1e9;BL.won();}},
+  bossSunk(s){if(s.ring)for(const u of s.ring.live())u.lose('旗艦に殉ず',null,true);s.off();this.pts+=1;this.bossN++;this.nextBoss=Math.max(this.pts+12,this.bossN<6?BC.pts[this.bossN]:0,this.bossN<6?0:this.pts+BC.next);this.bossUp=false;this.boss=null;if(player.alive){player.hull=SPC.hull;player.shield=SPC.shield;}this.flash=.4;GAME.shake=1.5;bgm('gun');SND.bell();GAME.big(s.name+'、撃沈',(s.cause=='乗員全員気絶'?'艦内火災':s.cause)+'　乗員全員気絶','#ffd24a');this.say(s.def.k=='teien'?'敵旗艦、轟沈。応急修理、完了':s.def.k=='burke'?'敵駆逐艦、轟沈。応急修理、完了':s.def.k=='i400'?'敵潜水空母、轟沈。応急修理、完了':s.def.k=='fur'?'敵空母、轟沈。応急修理、完了':'敵戦艦、轟沈。応急修理、完了',3);if(GAME.opt.boss!==undefined&&!GAME.result&&player.alive){GAME.time0=GAME.time;this.nextBoss=1e9;BL.won();}},
   ramBoss(s,dx,dz,d,v,dt){const p=player,k=dt*150/(d||1);p.pos.x-=dx*k;p.pos.z-=dz*k;if(s.ramT>0)return;const l=s.L(p.pos),q=s.W(V3(clamp(l.x,-40*s.sz,40*s.sz),3,Math.sign(l.z)*8)),R=s.st=='ram';if(!R&&v<=RC.ram)return;s.ramT=R?2.5:1.5;
     if(R){const gz=s.gapZ()>6;smite(s.C.ramD*(gz?s.C.graze:1)*s.LV.d*s.str,p.W(V3(0,4,0)),s);if(gz){s.nr=true;p.vel.addScaledVector(V3(-dx,0,-dz).normalize(),90);GAME.shake=1.2;GAME.note('舷側をこすった','#ff8a6b');fx.hit(q,true);SND.burst(q,{type:'bandpass',f:900,fe:.4,d:1.1,v:2,big:1,min:.9});return;}const f=s.fwd,sd=Math.sign(l.z)||1;p.vel.set(f.x*330-f.z*sd*170,0,f.z*330+f.x*sd*170);this.say('突進を受けた。立て直せ',3,'#ffb08a');}
     else{s.hurt(BC.ram,q,p,'ram');p.hurt(16,q,null,'ram');const n=V3(-dx,0,-dz).normalize(),c=p.vel.dot(n);if(c<0)p.vel.addScaledVector(n,-c*1.5);p.vel.multiplyScalar(.7);if(s.alive)this.say('衝角命中。'+s.name+'、びくともせず',2);}
@@ -57792,7 +57794,7 @@ const ZUKAN=[
 {n:'雷龍',r:'らいりゅう',c:'清国艦隊　水雷艇（架空の艦）',L:43,h:4,mk:'rairyu',
  hd:'大きさと武装',a:[['全長 × 幅','43 × 5 m'],['魚雷','艦首と甲板の発射管'],['砲','37mm砲']],
  b:()=>[['速力',ZKN(LC.sea.v[1])+'ノット'],['船体（海上）',LC.sea.hull],['武装','魚雷、37mm砲'],['群れ',ZLV(LC.sea.max)+' 隻（海上・最大）']],
- t:['群れで突っ込み、魚雷を放って逃げる小さな艇。船体はとても薄く、12cm光線砲をひとなでするだけで沈む。']},
+ t:['群れで突っ込み、魚雷を放って逃げる小さな艇。船体はとても薄く、新兵と水兵では12cm光線砲の1発で沈む。古参兵では少し粘る。']},
 {n:'ノヴゴロド',r:'',c:'ロシア海軍　円形砲艦',L:42,h:4,mk:'nov',
  a:[['竣工','1874年'],['排水量','2,491トン'],['直径','30.8 m'],['速力','約6.5ノット'],['主砲','28cm砲 2門'],['乗員','151名']],
  b:()=>[['速力',ZKN(NC.sea.v)+'ノット'],['船体（海上）',NC.sea.hull],['武装','28cm光線砲 2門、船べりの光弾口 '+NC.ports+'か所'],['特技','全周射撃']],
