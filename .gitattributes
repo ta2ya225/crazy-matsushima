@@ -1,3 +1,4 @@
 *.jpg binary
 *.html text eol=lf
 *.mp4 binary
+*.js binary
