@@ -31,7 +31,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0 0 22px;font
 #load.soft{inset:auto;left:calc(50% + 215px);top:50%;transform:translate(-50%,-50%);padding:22px 30px;pointer-events:none;background:rgba(9,18,23,.72)}#load.soft b{font-size:18px}#load.soft i{width:180px}@media(max-width:900px){#load.soft{left:50%}}
 </style></head><body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
-<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.29　2027-01-01</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
+<section id="menu" class="panel"><div><h1>松島海戦</h1><span class="ver">Ver. 0.30　2027-01-02</span></div><p>三景艦「松島」を指揮し、黒い同型艦の艦隊を沈める。32cm主砲は艦尾側にあり、艦首方向には撃てない。</p>
 <div class="row"><span>戦闘</span><div data-g="mode"><button value="duel" aria-pressed="false">一騎打ち</button><button value="fleet" aria-pressed="true">艦隊戦</button><button value="grand" aria-pressed="false">大海戦</button><button value="space" aria-pressed="false">宇宙戦 2194（試作）</button><button value="sea" aria-pressed="false">水上戦闘（2194年）</button><button value="raid" aria-pressed="false">水上戦闘無双</button></div></div>
 <div class="row"><span>敵の腕前</span><div data-g="diff"><button value="easy" aria-pressed="false">新兵</button><button value="mid" aria-pressed="true">水兵</button><button value="hard" aria-pressed="false">古参兵</button></div></div>
 <div class="row tm"><span>時刻</span><div data-g="time"><button value="day" aria-pressed="true">昼</button><button value="dusk" aria-pressed="false">夕暮れ</button><button value="mist" aria-pressed="false">朝もや</button></div></div>
@@ -53,7 +53,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:0 0 22px;font
 <section id="pause" class="panel" hidden><h2>一時停止</h2><div class="pg"><div><h3>ここまでの戦果</h3><dl id="ps"></dl></div><div><h3>操作</h3><table class="rk"><tr class="mu"><td>左Shift（押す間）</td><td>両舷前進一杯 900ノット</td></tr><tr class="li"><td>左Shift（押す間）</td><td>過給 900ノット（約4秒で使い切る。主砲の照射中も使える）</td></tr><tr class="mu"><td>W / S</td><td>速力の号令（全速の次が一杯）</td></tr><tr class="li"><td>W / S</td><td>速力の号令（微速〜全速）</td></tr><tr><td>一杯・過給中に<br>左Shiftを押し直す</td><td>跳躍（空中ではマウスの向きへ曲がり、A / Dで横転）</td></tr><tr><td>A / D</td><td>舵（滑りながら曲がる）</td></tr><tr><td>マウス</td><td>照準</td></tr><tr><td>スペース（長押し）</td><td>12cm光線砲（自動追尾）</td></tr><tr><td>ホイール / 1〜3</td><td>武器選択（32cm・魚雷・誘導弾）</td></tr><tr><td>左クリック</td><td>選んだ武器を発射</td></tr><tr><td>T / R</td><td>魚雷・誘導弾をすぐ発射</td></tr><tr><td>V</td><td>汽笛</td></tr><tr class="mu"><td>32cm光線砲</td><td>かすった敵艦は蒸発</td></tr><tr><td>体当たり</td><td>高速なら一撃で撃沈</td></tr></table><table class="sk"><tr><td>マウス</td><td>艦の向き・照準</td></tr><tr><td>W / S</td><td>速力の号令（微速〜全速）</td></tr><tr><td>A / D</td><td>横転</td></tr><tr><td>左Shift</td><td>両舷前進一杯</td></tr><tr><td>スペース（長押し）</td><td>12cm光線砲（自動追尾）</td></tr><tr><td>ホイール / 1〜3</td><td>武器選択（32cm・魚雷・誘導弾）</td></tr><tr><td>左クリック</td><td>選んだ武器を発射</td></tr><tr><td>右クリック（長押し）</td><td>拡大。32cm砲を選んでいるときは横を向いて構える</td></tr><tr><td>T / R</td><td>魚雷・誘導弾をすぐ発射</td></tr><tr><td>V</td><td>汽笛</td></tr></table><table class="ek"><tr><td>W / S・A / D</td><td>速力・舵</td></tr><tr><td>左クリック</td><td>主砲</td></tr><tr><td>スペース（長押し）</td><td>副砲の斉射</td></tr><tr><td>T → 左クリック</td><td>魚雷の照準 → 発射（射程1.5km）</td></tr><tr><td>E</td><td>徹甲弾・榴弾の切り替え</td></tr><tr><td>X</td><td>目標を固定</td></tr><tr><td>右クリックか左Shift</td><td>双眼鏡（ホイールで倍率）</td></tr><tr><td>F・G・H</td><td>消火・修理・排水</td></tr><tr><td>V・M・P</td><td>汽笛・BGM・一時停止</td></tr></table></div></div><br>
 <label><b>音楽</b><input type="range" class="vbgm" min="0" max="100"></label><label><b>効果音</b><input type="range" class="vsfx" min="0" max="100"></label><br><button class="go" id="resume">戦闘に戻る</button><button class="sub fs">全画面</button><button class="sub tomenu">タイトルへ</button><button class="hqb" aria-pressed="false">画質：標準</button></section>
 <section id="result" class="panel" hidden><h2 id="rt"></h2><dl id="rs"></dl><button class="go" id="again">もう一度</button><button class="sub" id="tobl" hidden>ボス一覧へ</button><button class="sub tomenu">タイトルへ</button></section>
-<div id="load"><b>読み込み中</b><i><s></s></i><p></p><button hidden></button></div><script type="application/json" id="manifest">{"air":[3747735,"6b5a240e82"],"burke":[7063289,"342491efa4"],"dread":[2983010,"55bb47af4d"],"fura":[2839264,"c715f97e82"],"furb":[2639298,"9bdb182eb9"],"kear":[2648428,"f833988526"],"nov":[2218495,"389aee6dba"],"rairyu":[317464,"286d7519b5"],"senen":[444013,"6f0008d61b"],"ship":[2194818,"1f3ab1ec13"],"teien":[1952798,"a4a7cc1307"],"m_bgm":[2648845,"4bd87593c2"],"m_grenadiers":[2140204,"844b9d076d"],"m_gunkan":[3303092,"caef099737"],"m_shingeki":[2075966,"245cdb6b4e"],"m_stars":[3998515,"83f1613cfa"],"m_valkyrie":[5750594,"ad3fbbecbf"],"booster":[608907,"e9e3ce8f61"],"flags":[934727,"65d10aa2e3"]}</script>
+<div id="load"><b>読み込み中</b><i><s></s></i><p></p><button hidden></button></div><script type="application/json" id="manifest">{"air":[5681032,"6c6a709f09"],"burke":[7063289,"342491efa4"],"dread":[2983010,"55bb47af4d"],"fura":[5794626,"100599a434"],"furb":[4576403,"ae2f025571"],"kear":[2648428,"f833988526"],"nov":[2218495,"389aee6dba"],"rairyu":[317464,"286d7519b5"],"senen":[444013,"6f0008d61b"],"ship":[2194818,"1f3ab1ec13"],"teien":[1952798,"a4a7cc1307"],"m_bgm":[2648845,"4bd87593c2"],"m_grenadiers":[2140204,"844b9d076d"],"m_gunkan":[3303092,"caef099737"],"m_shingeki":[2075966,"245cdb6b4e"],"m_stars":[3998515,"83f1613cfa"],"m_valkyrie":[5750594,"ad3fbbecbf"],"booster":[608907,"e9e3ce8f61"],"flags":[934727,"65d10aa2e3"]}</script>
 <script>/* three.js r170 (MIT) The MIT License
 
 Copyright © 2010-2024 three.js authors
@@ -54843,13 +54843,18 @@ function patchFog(m,extra){m.onBeforeCompile=s=>{Object.assign(s.uniforms,SKYU);
    .replace('#include <opaque_fragment>','#include <opaque_fragment>\n{vec3 vd=vWp-cameraPosition;float dd=length(vd);gl_FragColor.rgb=fogMix(gl_FragColor.rgb,vd/dd,dd);}');if(HQ.on&&m.userData.hq){HQ.vert(s,m.userData.inv);HQ.frag(s);}};
   m.customProgramCacheKey=()=>(extra?'ship':'isl')+HQ.sfx(m);}
 
-// ===== 高画質 =====  塗装のわずかなむら・喫水の濡れと、空の映り込みを、画像を使わず面に直接塗る。いまは試作でアーレイバークだけ
+// ===== 高画質 =====  塗装のわずかなむら・喫水の濡れと、空の映り込みを、画像を使わず面に直接塗る。いまは試作でアーレイバークとフューリアス、飛行機などの小物
 // 対象を増やす時: HQ.ships に名前を足し、艦の材質を作った所で HQ.use(材質,艦) を呼ぶ。部品の見分け方は HQ.cls(材質名 → 種類)
-const HQ={on:false,ships:new Set(['burke']),mats:new Set(),key:'',
-  // 1=船体の外板 2=上部構造 3=甲板 4=水線より下 5=地金 6=ガラス 0=そのほかの塗装
-  cls:n=>/^Hull/.test(n)?1:/^(Upper|PANEL)/.test(n)?2:/^(Deck|Pad)/.test(n)?3:/^(Bottom|Boot)/.test(n)?4:/^(Metal|METAL|Steel|Barrel|Gun|Bolt|Drum)/.test(n)?5:/^(Glass|GLASS|Lens)/.test(n)?6:0,
+const HQN=`float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+1.),f.x),f.y),f.z);}`;
+// 高さから法線を傾ける部分と、映り込みの光のうち散らばる分を捨てる部分
+const HQB=`#include <normal_fragment_maps>
+{vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(hqH)*r1+dFdy(hqH)*r2);if(abs(dt)>1e-12)normal=normalize(abs(dt)*normal-g);}`,HQL='#include <lights_fragment_maps>\n#if defined(USE_ENVMAP)&&defined(RE_IndirectDiffuse)\niblIrradiance=vec3(0.);\n#endif';
+const HQ={on:false,ships:new Set(['burke','fura','furb']),mats:new Set(),key:'',
+  // 1=船体の外板 2=上部構造 3=甲板 4=水線より下 5=地金 6=ガラス 7=木甲板 8=モデルの板目の線(隠して7に描く) 0=そのほかの塗装
+  cls:n=>/^Wood/.test(n)?7:/^Plank/.test(n)?8:/^Hull/.test(n)?1:/^(Upper|PANEL|Grey|[GHD]\d)/.test(n)?2:/^(Deck|Pad|Surf)/.test(n)?3:/^(Bottom|Boot)/.test(n)?4:/^(Metal|METAL|Steel|Barrel|Gun|Bolt|Drum)/.test(n)?5:/^(Glass|GLASS|Lens)/.test(n)?6:0,
   init(){try{this.on=localStorage.getItem('hq')=='1';}catch(e){}for(const b of document.querySelectorAll('.hqb'))b.onclick=()=>this.set(!this.on);this.set(this.on);},
-  set(v){this.on=v;try{if(!GAME.test)localStorage.setItem('hq',v?1:0);}catch(e){}for(const b of document.querySelectorAll('.hqb')){b.textContent=v?'画質：高画質（試作）':'画質：標準';b.setAttribute('aria-pressed',v);b.title='高画質は、いまはアーレイバークだけに効きます';}this.env();for(const m of this.mats)this.put(m);},
+  set(v){this.on=v;try{if(!GAME.test)localStorage.setItem('hq',v?1:0);}catch(e){}for(const b of document.querySelectorAll('.hqb')){b.textContent=v?'画質：高画質（試作）':'画質：標準';b.setAttribute('aria-pressed',v);b.title='高画質は、いまはアーレイバークとフューリアス、飛行機・誘導弾・シャヘドに効きます';}this.env();for(const m of this.mats)this.put(m);},
   use(m,inv){m.userData.hq=1;m.userData.inv=inv;this.mats.add(m);m.addEventListener('dispose',()=>this.mats.delete(m));this.env();this.put(m);},
   put(m){m.envMap=this.on?this.tex:null;m.envMapIntensity=1;m.needsUpdate=true;},
   // 映り込み用の空と海。時刻が変わった時だけ作り直す
@@ -54857,32 +54862,48 @@ const HQ={on:false,ships:new Set(['burke']),mats:new Set(),key:'',
       fragmentShader:GLSL_SKY+`varying vec3 vD;float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
       void main(){vec3 d=normalize(vD);vec3 c=skyCol(d);if(d.y>.0){vec2 p=d.xz/(d.y+.12)*1.3;float n=ns(p)*.6+ns(p*2.3)*.4;c=mix(c,uHor*1.25+uSunCol*.22,smoothstep(.5,.8,n)*.7*smoothstep(0.,.2,d.y));}else{float g=pow(1.+d.y,4.);c=mix(uDeep*1.6+uZen*.10,skyCol(vec3(d.x,-d.y,d.z)),.06+.7*g);}gl_FragColor=vec4(c,1.);}`}),q=new THREE.Mesh(new THREE.SphereGeometry(50,48,32),m);s.add(q);
     const g=this.pm||(this.pm=new THREE.PMREMGenerator(R)),t=g.fromScene(s,0,1,100);if(this.rt)this.rt.dispose();this.rt=t;this.tex=t.texture;q.geometry.dispose();m.dispose();for(const m of this.mats)this.put(m);},
+  // ---- 飛行機・誘導弾・シャヘド(まとめて描く小物)。布・木・金属・ゴム・塗装で、つやと細かな質感を変える。材質の種類は tools/14_pack_air.py が cls に書く
+  // patchFog(と国籍マーク)の後に呼ぶ。mark=true は markMat の材質(vLn・vK・翼のリブの位置 uRb をすでに持つ)
+  air(m,mark){const f=m.onBeforeCompile,ck=m.customProgramCacheKey;m.userData.air=1;this.mats.add(m);m.addEventListener('dispose',()=>this.mats.delete(m));
+    m.onBeforeCompile=q=>{f(q);if(!this.on)return;if(!mark)q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLn;varying float vK;attribute float cls;').replace('#include <project_vertex>','#include <project_vertex>\nvLn=normal;vK=cls;');
+      q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\n'+(mark?'':'varying vec3 vLn;varying float vK;')+'float hqM,hqH;\n'+HQN)
+       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+{int k=int(vK+.5);vec3 P=vLp+19.,N=normalize(vLn);float px=max(length(dFdx(vLp)),length(dFdy(vLp))),nr=1.-smoothstep(.002,.012,px);hqM=metalness;hqH=0.;float a=vn(P*2.3)-.5,b=(vn(P*31.)-.5)*(1.-smoothstep(.01,.05,px));
+ if(k==1){diffuseColor.rgb*=1.+a*.09+b*.05;roughnessFactor=.6+a*.14;hqM=0.;hqH=(vn(P*420.)-.5)*.00025*nr*(1.-smoothstep(.0006,.0016,px));${mark?`
+  if(abs(N.y)>.6&&vLp.z>uRb.w-.05){float x=abs(vLp.x)-uRb.x;if(x>-.05&&x<uRb.z-uRb.x)hqH-=.0055*pow(sin(3.14159*x/uRb.y),2.)*(1.-smoothstep(.015,.07,px));}`:''}}
+ else if(k==2){diffuseColor.rgb*=1.+(vn(P*vec3(70.,7.,70.))-.5)*.3*(1.-smoothstep(.006,.03,px))+a*.12;roughnessFactor=.32;hqM=0.;}
+ else if(k==3){roughnessFactor=.36+b*.16+a*.1;hqM=.5;}
+ else if(k==4){roughnessFactor=.78;hqM=0.;}
+ else if(k==5){diffuseColor.rgb*=1.+a*.05+b*.03;roughnessFactor=.44+a*.12+b*.1;hqM=.05;}}`)
+       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=hqM;').replace('#include <normal_fragment_maps>',HQB).replace('#include <lights_fragment_maps>',HQL);};
+    m.customProgramCacheKey=()=>ck.call(m)+(this.on?'hqa':'');this.env();this.put(m);},
   // ---- patchFog の後に足す部分
   // inv: 船の座標へ戻す行列。撃沈後の破片は 'lp'(形の座標が船の座標そのもの) か 'off'(飛んだ砲など。喫水の汚れを付けない)
   sfx(m){const v=m.userData.inv;return this.on&&m.userData.hq?'hq'+(typeof v=='string'?v:''):'';},
   vert(s,inv){if(inv.value)s.uniforms.uInv=inv;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float cls;varying float vK;varying vec3 vLn,vSp;uniform mat4 uInv;').replace('vLp=transformed;','vLp=transformed;vK=cls;vLn=normal;vSp='+(inv.value?'(uInv*vec4(vWp,1.)).xyz':inv=='lp'?'vLp':'vec3(0.,9.,0.)')+';');},
   frag(s){s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vK;varying vec3 vLn,vSp;float hqR,hqH,hqW;
-float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+1.),f.x),f.y),f.z);}`)
+${HQN}`)
    .replace('#include <color_fragment>',`#include <color_fragment>
-{vec3 P=vLp+37.,N=abs(normalize(vLn));float px=max(length(dFdx(vLp)),length(dFdy(vLp)));int k=int(vK+.5);bool up=N.y>.65;vec2 q=up?P.xz:N.x>N.z?P.zy:P.xy;
+{vec3 P=vLp+37.,N=abs(normalize(vLn));float px=max(length(dFdx(vLp)),length(dFdy(vLp)));int k=int(vK+.5);if(k==8)discard;bool up=N.y>.65;vec2 q=up?P.xz:N.x>N.z?P.zy:P.xy;
  vec3 c=diffuseColor.rgb;float lum=dot(c,vec3(.33)),paint=k==6?0.:smoothstep(.03,.12,lum);hqH=0.;hqR=0.;
  float big=vn(P*.22),mid=vn(P*vec3(1.1,1.1,1.1)),fin=mix(.5,vn(P*9.),1.-smoothstep(.04,.14,px)),grn=mix(.5,vn(P*55.),1.-smoothstep(.006,.022,px));
  // 外板と壁: 骨組みのあいだのわずかなへこみだけ。継ぎ目や区切りの線は塗らない(モデルの継ぎ目とずれて、タイルのように見えるため)
  if((k==1||k==2)&&!up){float a=1.-smoothstep(.12,.5,px),w=q.x/1.22;vec2 b=sin(3.14159*vec2(w,q.y/2.4));hqH-=.003*b.x*b.x*b.y*b.y*a*(.4+hh(vec3(floor(w),floor(q.y/2.4),9.)));}
  c*=1.+(big-.5)*.07*paint;c*=1.+(mid-.5)*.04*paint+(fin-.5)*.04*paint;
  if(k==3){c*=1.+(grn-.5)*.22;hqH+=(grn-.5)*.0016;hqR+=.18;}
+ // 木甲板: 前後に走る板(幅20cm)と、目地・突き合わせ。遠くでは平均の暗さに溶かして縞のちらつきを防ぐ
+ if(k==7){paint=.35;hqR+=.14;if(up){float v=P.z/.2,r=floor(v),f=fract(v),n=hh(vec3(r,3.,1.)),u=P.x/6.4+n,b=fract(u),w=.0085,e=min(f,1.-f)*.2,a=max(px*.75,.004),ln=(1.-smoothstep(w-a,w+a,e))*min(1.,w/a*1.3),bt=(1.-smoothstep(w-a,w+a,min(b,1.-b)*6.4))*min(1.,w/a*1.3),far=smoothstep(.07,.22,px);
+  ln=mix(max(ln,bt),.085,far);c*=1.+(hh(vec3(r,floor(u),5.))-.5)*.17*(1.-far)+(vn(vec3(P.x*1.6,P.z*26.,2.))-.5)*.14*(1.-smoothstep(.01,.05,px));c*=1.-ln*.62;hqH-=ln*.002*(1.-far);}}
  // 縦の雨だれ(ごく薄く)。錆は付けない
- if(!up&&paint>.0&&k!=5){float a=1.-smoothstep(.1,.45,px),st=vn(vec3(q.x*3.1,q.y*.22,3.))*.6+vn(vec3(q.x*9.,q.y*.5,7.))*.4;float dr=k==1?1.:k==2?.6:.22;c*=1.+.01*paint*dr-(smoothstep(.52,.85,st))*.05*dr*paint*mix(.35,1.,a);hqR-=smoothstep(.55,.8,st)*.04;}
+ if(!up&&paint>.0&&k!=5&&k!=7){float a=1.-smoothstep(.1,.45,px),st=vn(vec3(q.x*3.1,q.y*.22,3.))*.6+vn(vec3(q.x*9.,q.y*.5,7.))*.4;float dr=k==1?1.:k==2?.6:.22;c*=1.+.01*paint*dr-(smoothstep(.52,.85,st))*.05*dr*paint*mix(.35,1.,a);hqR-=smoothstep(.55,.8,st)*.04;}
  // 喫水のあたり: 塩の白い帯と、波で濡れて光る帯
- hqW=0.;if(k==1||k==4||k==2){float y=vSp.y+(vn(vec3(vSp.x*.5,vSp.y*.6,1.))-.5)*1.5+(vn(vec3(vSp.x*2.6,1.,vSp.z*2.))-.5)*.6;hqW=(1.-smoothstep(1.1,2.3,y));float sl=smoothstep(1.6,2.4,y)*(1.-smoothstep(2.4,4.6,y));c=mix(c,vec3(.52,.55,.55),sl*.05*(.4+.9*fin));c*=mix(1.,k==4?.92:.86,hqW);c=mix(c,vec3(.10,.075,.03),(1.-smoothstep(-.1,.9,y))*(k==4?.05:.06));}
+ hqW=0.;if(k==1||k==4||k==2){float y=vSp.y+(vn(vec3(vSp.x*.5,vSp.y*.6,1.))-.5)*1.5+(vn(vec3(vSp.x*2.6,1.,vSp.z*2.))-.5)*.6;hqW=(1.-smoothstep(1.1,2.3,y));float sl=smoothstep(1.6,2.4,y)*(1.-smoothstep(2.4,4.6,y));c=mix(c,vec3(.52,.55,.55),sl*.05*paint*(.4+.9*fin));c*=mix(1.,k==4?.92:.86,hqW);c=mix(c,vec3(.10,.075,.03),(1.-smoothstep(-.1,.9,y))*(k==4?.05:.06));}
  if(k==5)hqR-=.16;if(k==6)hqR-=.5;hqR+=(mid-.5)*.16+(fin-.5)*.10-.10;
  diffuseColor.rgb=max(c,0.);}`)
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(roughnessFactor+hqR,.09,1.),.13,hqW*.85);')
-   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-{vec3 vp=-vViewPosition,sx=dFdx(vp),sy=dFdy(vp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(hqH)*r1+dFdy(hqH)*r2);if(abs(dt)>1e-12)normal=normalize(abs(dt)*normal-g);}`)
-   .replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#if defined(USE_ENVMAP)&&defined(RE_IndirectDiffuse)\niblIrradiance=vec3(0.);\n#endif');}
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(clamp(roughnessFactor+hqR,.09,1.),.34,hqW*.8);')
+   .replace('#include <normal_fragment_maps>',HQB)
+   .replace('#include <lights_fragment_maps>',HQL);}
 };
 
 // ===== 粒子（煙・火・水柱）=====
@@ -56308,7 +56329,7 @@ const TC={ // 調整用の数値
 let TGEO=null;
 // データの形(data/*.json と *.bin)を、細かさごとの部品の一覧にする。松島以外の艦はみなこれ
 function loadGeo(meta,bin){const pal=meta.cols.map(c=>c||[.5,.5,.5]);return meta.lods.map(L=>L.map(c=>{const S=(c.S||meta.S||65)/32767,q=new Int16Array(bin,c.pos,c.nv*3),p=new Float32Array(c.nv*3),f=new Float32Array(c.nv*3),mt=new Uint8Array(bin,c.mat,c.nv);for(let i=0;i<p.length;i++)p[i]=q[i]*S;for(let i=0;i<c.nv;i++)f.set(pal[mt[i]],i*3);
-    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bin,c.nrm,c.nv*3),3,true));g.setAttribute('color',new THREE.BufferAttribute(f,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(bin,c.idx,c.ni),1));if(meta.hq){const k=meta.mats.map(HQ.cls);g.setAttribute('cls',new THREE.BufferAttribute(Uint8Array.from(mt,i=>k[i]),1));}g.computeBoundingSphere();return{p:c.p,piv:c.piv,g,p0:c.p[0]=='f'?p.slice():null};}));}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(bin,c.nrm,c.nv*3),3,true));g.setAttribute('color',new THREE.BufferAttribute(f,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(bin,c.idx,c.ni),1));if(meta.hq||meta.cls){const k=meta.cls||meta.mats.map(HQ.cls);g.setAttribute('cls',new THREE.BufferAttribute(Uint8Array.from(mt,i=>k[i]),1));}g.computeBoundingSphere();return{p:c.p,piv:c.piv,g,p0:c.p[0]=='f'?p.slice():null};}));}
 // 当たり判定の外形(元の大きさでの座標)
 function insideTeien(p){if(p.y<-6.3||p.y>31||p.x<-47.5||p.x>48)return false;const s=Math.abs(p.x)/48,az=Math.abs(p.z);
   if(p.y<4.6)return az<(9.3*(1-s*s*s)+.2)*(p.y<-1?1-(-1-p.y)/9:1);
@@ -56739,13 +56760,13 @@ class RTeien extends RBoss{
 Object.assign(RTeien.prototype,{dirL:Teien.dirL,muz:Teien.muz,swing:Teien.swing,look:Teien.look,endAim:Teien.endAim,mainGuns:TShip.prototype.mainGuns});
 // ---------- キアサージとドレッドノートの艦体 ----------
 const Bship={
-  model(sc,K){this.boss=true;this.g=new THREE.Group();this.g.rotation.order='YZX';sc.add(this.g);this.burn={value:0};this.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.66,metalness:.12,side:THREE.DoubleSide});patchFog(this.mat,{uBurn:this.burn});
+  model(sc,K){this.boss=true;this.g=new THREE.Group();this.g.rotation.order='YZX';sc.add(this.g);this.burn={value:0};this.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.66,metalness:.12,side:THREE.DoubleSide});patchFog(this.mat,{uBurn:this.burn});if(HQ.ships.has(K)){this.hqi={value:new THREE.Matrix4()};HQ.use(this.mat,this.hqi);}
     this.lod=BGEO[K].map((L,li)=>{const G=new THREE.Group(),r={G,props:[],secs:[],t:[],g:[],h:[],e:[],f:[],w:[],T:null};for(const c of L){const m=new THREE.Mesh(c.g,c.fl?flagMat(c.fl):this.mat);m.castShadow=m.receiveShadow=li<2;m.position.set(...c.piv);if(c.p=='rud')r.rud=m;else if(c.p.startsWith('prop'))r.props.push(m);else if(c.p[0]=='f')r.f.push([m,c.p0]);else if(c.p!='hull'){m.rotation.order='YXZ';r[c.p[0]][+c.p[1]]=m;}G.add(m);}G.visible=li==2;this.g.add(G);return r;});
     this.flag=new THREE.Object3D();this.secList=[];const o=BGEO[K][0],at=p=>{const c=o.find(c=>c.p==p);return c&&V3(...c.piv);};
     this.tur=[];for(let i=0;at('t'+i);i++){const c=at('t'+i),g=at('g'+i),h=at('h'+i),b=g.x<c.x?Math.PI:0;this.tur.push({i,c,f:Math.abs(g.x-c.x),u:g.y-c.y,hf:h?Math.abs(h.x-c.x):0,hu:h?h.y-c.y:0,b0:b,yaw:b,pitch:.03,k:0});}},
   // 砲口の位置。L=砲身の長さ o=左右の間隔の半分 up=上段
   muz(T,L,o,up){const w=T.yaw,c=Math.cos(w),s=Math.sin(w),r=(up?T.hf:T.f)+L*Math.cos(T.pitch),y=(up?T.hu:T.u)+L*Math.sin(T.pitch);return[-o,o].map(e=>this.W(V3(T.c.x+c*r+s*e,T.c.y+y,T.c.z-s*r+c*e)));},
-  look(dt,t){this.burn.value=Math.min(this.burn.value,.32);const eD=this.eD=this.g.position.distanceTo(GAME.cam.position)*FOVK/this.sz,li=eD<300?0:eD<900?1:2;this.lod.forEach((o,i)=>o.G.visible=i==li);const o=this.lod[li];
+  look(dt,t){if(this.hqi){this.g.updateMatrixWorld();this.hqi.value.copy(this.g.matrixWorld).invert();}this.burn.value=Math.min(this.burn.value,.32);const eD=this.eD=this.g.position.distanceTo(GAME.cam.position)*FOVK/this.sz,li=eD<300?0:eD<900?1:2;this.lod.forEach((o,i)=>o.G.visible=i==li);const o=this.lod[li];
     for(const T of this.tur){T.k=Math.max(0,T.k-dt*.8);const c=Math.cos(T.yaw),s=Math.sin(T.yaw);if(o.t[T.i])o.t[T.i].rotation.y=T.yaw;for(const[m,f,u]of[[o.g[T.i],T.f,T.u],[o.h[T.i],T.hf,T.hu]])if(m){const r=f-T.k*.9;m.rotation.set(0,T.yaw,T.pitch);m.position.set(T.c.x+c*r,T.c.y+u,T.c.z-s*r);}}
     if(li<2&&eD<520)flagWave(o.f,t);},
   glow(z,k,big=1){const V=this.vel,r=V3(gauss(),gauss(),gauss()).multiplyScalar(8*(1.2-k)*big);FX.add(z.x+r.x,z.y+r.y,z.z+r.z,V.x-r.x*3,-r.y*3,V.z-r.z*3,{l:.3,s0:2.4*big,s1:.8,c:this.pc.main,a:.8,glow:1});FX.add(z.x,z.y,z.z,V.x,0,V.z,{l:.08,s0:(2.5+k*6)*big,s1:(2.5+k*6)*big,c:this.pc.main,a:.75,glow:1});},
@@ -56864,35 +56885,38 @@ Object.assign(Raid.prototype,{
 });
 
 // ===== 小物の本モデル =====  ソッピース・パップ / キャメル / クックー、シャヘド136、SM-6。モデルは tools/14_pack_air.py で作る data/air.*
-// どれも実物の大きさのまま。+zが前、+yが上、+xが左。[近い版, 遠い版] の2段を、画面での大きさで1つずつ選ぶ
+// どれも実物の大きさのまま。+zが前、+yが上、+xが左。[近い版, 中間, 遠い版] の3段を、画面での大きさで1つずつ選ぶ
 let AGEO=null,AIR=null;
 function loadAir(meta,G){if(!meta)return;AIR=meta.air;AGEO=G.map(L=>Object.fromEntries(L.map(c=>[c.p,c.g])));
   // 翼端の噴射口をつける所: 上下の翼のあいだ、翼の前後の真ん中
   for(const[k,p,x0]of[['pu','pu',3.3],['ca','ca',3.3],['cu','cwr',5]]){const a=AGEO[0][p].attributes.position,A=[9,9,9],B=[-9,-9,-9];for(let i=0;i<a.count;i++){if(a.getX(i)<x0)continue;[a.getX(i),a.getY(i),a.getZ(i)].forEach((v,j)=>{A[j]=Math.min(A[j],v);B[j]=Math.max(B[j],v);});}AIR[k].tip=[B[0]+.12,(A[1]+B[1])/2,(A[2]+B[2])/2];}
   for(const k of['pu','ca','cu']){const a=AGEO[0]['p'+k].attributes.position;let r=0;for(let i=0;i<a.count;i++)if(a.getZ(i)>-.05)r=Math.max(r,Math.hypot(a.getX(i),a.getY(i)));AIR[k].R=r;}}
-// ---- 国籍マークと機番: 板を貼らず、機体の面に画素ごとに塗る。形に沿うのでずれたり浮いたりせず、近い版・遠い版で同じに見える。位置と半径は実物のモデルから取った値(AIR[機種].dec / ser)
+// ---- 国籍マークと機番: 板を貼らず、機体の面に画素ごとに塗る。形に沿うのでずれたり浮いたりせず、近い版・遠い版で同じに見える。位置と半径は実物のモデルから取った値(AIR[機種].dec / ser)。翼のリブの線も同じ(rib)
 const SERN={pu:['N6453',.121,.923,.323,.0082],ca:['N6602',.104,.924,.323,.0074],cu:['N6950',.123,.945,.327,.008]},SERG={N:[[0,0,0,1,.66,0,.66,1]],6:[[0,.52,.51,.52,.64,.38,.64,.14,.5,0,.13,0,0,.14,0,.79,.18,1,.51,1,.62,.89]],4:[[.49,0,.49,1,-.02,.28,.68,.28]],5:[[.62,1,.05,1,0,.54,.48,.54,.63,.39,.63,.13,.49,0,.13,0,0,.12]],3:[[0,.86,.13,1,.47,1,.62,.86,.62,.66,.45,.51,.23,.51],[.45,.51,.64,.39,.64,.14,.49,0,.14,0,0,.13]],2:[[0,.81,.13,1,.5,1,.63,.85,.63,.69,0,.08,0,0,.66,0]],0:[[.13,0,0,.13,0,.86,.13,1,.49,1,.62,.86,.62,.13,.49,0,.13,0]],9:[[.64,.5,.14,.5,0,.63,0,.86,.14,1,.5,1,.64,.86,.64,.26,.47,0,.11,0,.03,.08]]};
 let SERT={};
 // 機番の字の型。幅5.2×高さ1.6(字の高さ=1)の範囲を1枚に描く
 function serTex(k){if(SERT[k])return SERT[k];const[w,,g,o,r]=SERN[k],e=SERN[k][1],c=document.createElement('canvas');c.width=1024;c.height=320;const x=c.getContext('2d'),S=1024/5.2;x.fillStyle='#000';x.fillRect(0,0,1024,320);x.strokeStyle=x.fillStyle='#fff';x.lineWidth=2*r/e*S;x.lineCap=x.lineJoin='round';const X=u=>(u+2.6)*S,Y=v=>(1.3-v)*S;
   [...w].forEach((q,i)=>{for(const L of SERG[q]){x.beginPath();for(let j=0;j<L.length;j+=2)x.lineTo(X(L[j]+(i-2)*g-o-(k=='cu'&&!i?.27:0)),Y(L[j+1]));x.stroke();}});if(k=='cu'){x.beginPath();x.arc(X(-1.55),Y(.03),.106*S,0,7);x.fill();}
   const t=SERT[k]=new THREE.CanvasTexture(c);t.anisotropy=8;return t;}
-function markMat(base,k,p){const D=AIR[k].dec[p],s=p==k?AIR[k].ser:null,m=base.clone(),z=[...Array(6).keys()].map(i=>D[i]||{c:[0,0,0],n:[0,1,0],r:[],k:[]}),v=a=>V3(...a),U={uDc:{value:z.map(d=>v(d.c))},uDn:{value:z.map(d=>v(d.n))},uDr:{value:z.map(d=>new THREE.Vector4(...[0,1,2,3].map(i=>d.r[i]||0)))},uDk:{value:z.flatMap(d=>[0,1,2,3].map(i=>v(d.k[i]||[0,0,0])))},
-    uSt:{value:s?serTex(k):null},uSc:{value:s?new THREE.Vector4(s.y,s.z,SERN[k][1],s.pan?1:0):new THREE.Vector4(0,0,0,0)},uSi:{value:v(s?s.ink:[0,0,0])},uSp:{value:v(s&&s.pan||[0,0,0])}};
-  patchFog(m);const f=m.onBeforeCompile;m.onBeforeCompile=q=>{f(q);Object.assign(q.uniforms,U);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLn;').replace('#include <project_vertex>','#include <project_vertex>\nvLn=normal;');
-    q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLn;uniform vec3 uDc[6],uDn[6],uDk[24],uSi,uSp;uniform vec4 uDr[6],uSc;uniform sampler2D uSt;').replace('#include <color_fragment>',`#include <color_fragment>
-{vec3 dx=dFdx(vLp),dy=dFdy(vLp),ln=normalize(vLn);for(int i=0;i<6;i++){vec3 d=vLp-uDc[i],n=uDn[i];float h=dot(d,n);if(uDr[i].x<=0.||abs(h)>.25||dot(ln,n)<.15)continue;vec3 q=d-h*n;float r=length(q);vec3 u=q/max(r,1e-4);float w=max(1e-4,.6*(abs(dot(dx,u))+abs(dot(dy,u))));
+function markMat(base,k,p){const D=AIR[k].dec&&AIR[k].dec[p]||[],b=(AIR[k].rib||{})[p],s=p==k?AIR[k].ser:null,m=base.clone(),z=[...Array(6).keys()].map(i=>D[i]||{c:[0,0,0],n:[0,1,0],r:[],k:[]}),v=a=>V3(...a),U={uDc:{value:z.map(d=>v(d.c))},uDn:{value:z.map(d=>v(d.n))},uDr:{value:z.map(d=>new THREE.Vector4(...[0,1,2,3].map(i=>d.r[i]||0)))},uDk:{value:z.flatMap(d=>[0,1,2,3].map(i=>v(d.k[i]||[0,0,0])))},
+    uSt:{value:s?serTex(k):null},uSc:{value:s?new THREE.Vector4(s.y,s.z,SERN[k][1],s.pan?1:0):new THREE.Vector4(0,0,0,0)},uSi:{value:v(s?s.ink:[0,0,0])},uSp:{value:v(s&&s.pan||[0,0,0])},uRb:{value:b?new THREE.Vector4(b.x,b.h,b.n,b.z):new THREE.Vector4(0,1,-9,0)},uRu:{value:v(b?b.up:[0,0,0])},uRd:{value:v(b?b.dn:[0,0,0])}};
+  patchFog(m);const f=m.onBeforeCompile;m.onBeforeCompile=q=>{f(q);Object.assign(q.uniforms,U);q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLn;varying float vK;attribute float cls;').replace('#include <project_vertex>','#include <project_vertex>\nvLn=normal;vK=cls;');
+    q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLn;varying float vK;uniform vec3 uDc[6],uDn[6],uDk[24],uSi,uSp,uRu,uRd;uniform vec4 uDr[6],uSc,uRb;uniform sampler2D uSt;').replace('#include <color_fragment>',`#include <color_fragment>
+{vec3 dx=dFdx(vLp),dy=dFdy(vLp),ln=normalize(vLn);
+ // 翼のリブ: 幅2cmの帯。遠くでは薄くして、縞のちらつきを防ぐ
+ if(vK>.5&&vK<1.5&&abs(ln.y)>.6&&vLp.z>uRb.w-.05){float x=abs(vLp.x)-uRb.x,px=max(abs(dx.x)+abs(dy.x),1e-4),e=abs(fract(x/uRb.y+.5)-.5)*uRb.y,w=.011;if(x>-.05&&x<uRb.z-uRb.x+.05)diffuseColor.rgb=mix(diffuseColor.rgb,ln.y>0.?uRu:uRd,(1.-smoothstep(w-px*.6,w+px*.6,e))*min(1.,w*2./px)*.75);}
+ for(int i=0;i<6;i++){vec3 d=vLp-uDc[i],n=uDn[i];float h=dot(d,n);if(uDr[i].x<=0.||abs(h)>.25||dot(ln,n)<.15)continue;vec3 q=d-h*n;float r=length(q);vec3 u=q/max(r,1e-4);float w=max(1e-4,.6*(abs(dot(dx,u))+abs(dot(dy,u))));
  for(int j=0;j<4;j++){float R=uDr[i][j];if(R>0.)diffuseColor.rgb=mix(uDk[i*4+j],diffuseColor.rgb,smoothstep(R-w,R+w,r));}}
  if(uSc.z>0.){float sg=vLp.x>0.?-1.:1.;vec2 s=vec2(sg*(vLp.z-uSc.y),vLp.y-uSc.x)/uSc.z,t=vec2(s.x/5.2+.5,(s.y+.8)/1.6);float a=texture2D(uSt,t).r;if(abs(ln.x)>.5&&abs(vLp.x)<.45){if(uSc.w>0.&&abs(s.x)<2.39&&abs(s.y)<.70)diffuseColor.rgb=uSp;if(abs(s.x)<2.58&&abs(s.y)<.78)diffuseColor.rgb=mix(diffuseColor.rgb,uSi,a);}}}`);};
-  m.customProgramCacheKey=()=>'mark';return m;}
+  m.customProgramCacheKey=()=>'mark';HQ.air(m,true);return m;}
 // まとめて描く入れ物。n={部品:数} near=近い版に替える見かけの近さ[m]
 class AirSet{
-  constructor(par,n,near,ex={}){this.par=par;this.near=near;this.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.08});patchFog(this.mat);this.im={};this.c={};this.mk2=[];this.l=1;this.w=V3();
-    for(const k in n){const o=AIR[k.slice(0,2)=='cw'?'cu':k],d=o&&o.dec&&o.dec[k],t=d?markMat(this.mat,k[1]=='w'?'cu':k,k):this.mat;if(d)this.mk2.push(t);for(const l of[0,1])this.mk(k+l,AGEO[l][k],t,n[k]);}for(const k in ex)this.mk(k,...ex[k]);this.begin();}
+  constructor(par,n,near,ex={}){this.par=par;this.near=near;this.mid=near*3;this.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:.08});patchFog(this.mat);HQ.air(this.mat);this.im={};this.c={};this.mk2=[];this.l=1;this.w=V3();
+    for(const k in n){const o=AIR[k.slice(0,2)=='cw'?'cu':k],d=o&&(o.dec&&o.dec[k]||o.rib&&o.rib[k]),t=d?markMat(this.mat,k[1]=='w'?'cu':k,k):this.mat;if(d)this.mk2.push(t);for(const l of[0,1,2])this.mk(k+l,AGEO[l][k],t,n[k]);}for(const k in ex)this.mk(k,...ex[k]);this.begin();}
   mk(k,g,mt,n){const m=this.im[k]=new THREE.InstancedMesh(g,mt,n);m.count=0;m.frustumCulled=false;m.castShadow=!mt.transparent;this.par.add(m);}
   begin(){for(const k in this.im)this.c[k]=0;const C=GAME.cam;this.t=Math.tan(C.fov*Math.PI/360);this.par.updateWorldMatrix(true,false);}
-  // 行列Mの場所の、画面での近さ[m](画角58度に換算した距離の約半分)。近い版か遠い版かを決める
-  at(M){const d=this.w.setFromMatrixPosition(M).applyMatrix4(this.par.matrixWorld).distanceTo(GAME.cam.position)*this.t;this.l=d<this.near?0:1;return d;}
+  // 行列Mの場所の、画面での近さ[m](画角58度に換算した距離の約半分)。近い版・中間・遠い版のどれかを決める
+  at(M){const d=this.w.setFromMatrixPosition(M).applyMatrix4(this.par.matrixWorld).distanceTo(GAME.cam.position)*this.t;this.l=d<this.near?0:d<this.mid?1:2;return d;}
   one(k,M){const m=this.im[k];if(this.c[k]<m.instanceMatrix.count)m.setMatrixAt(this.c[k]++,M);}
   put(k,M){this.one(k+this.l,M);}
   end(){for(const k in this.im){const m=this.im[k];m.count=this.c[k];m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;}}
@@ -57440,7 +57464,7 @@ Object.assign(BossIn.prototype,{
   // ミサイル視点の弾の終点を、弾頭が船体に触れる所にする。船の中まで入ると、めり込んで見える(弾頭はカメラの5.3m先)
   skin(m,O){const e=m.e,E=e.W(m.l),B=O.clone().add(m.B),d=E.clone().sub(B).normalize(),rc=new THREE.Raycaster(B,d);e.place();e.g.updateMatrixWorld(true);const h=rc.intersectObject(e.lod[0].G,true).filter(q=>q.object.isMesh)[0];if(h)m.l=e.L(h.point.clone().addScaledVector(d,-5.9));},
   // 視点になる弾の頭。胴の背中にカメラを載せた見え方にする
-  nose(){const m=this.cm0,t=this.t,on=m&&!m.dead&&t>=this.M.hit[0]+this.M.pov[0]&&this.hk===0;if(on&&!this.ns){const G=this.ns=new THREE.Group(),x=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.1,side:THREE.DoubleSide}),m=new THREE.Mesh(AGEO[0].sm,x);patchFog(x);m.rotation.x=-Math.PI/2;G.add(m);scene.add(G);}
+  nose(){const m=this.cm0,t=this.t,on=m&&!m.dead&&t>=this.M.hit[0]+this.M.pov[0]&&this.hk===0;if(on&&!this.ns){const G=this.ns=new THREE.Group(),x=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.1,side:THREE.DoubleSide}),m=new THREE.Mesh(AGEO[0].sm,x);patchFog(x);HQ.air(x);m.rotation.x=-Math.PI/2;G.add(m);scene.add(G);}
     if(this.ns){this.ns.visible=!!on;}},
   doneB(){WC.max=42;if(this.ns){scene.remove(this.ns);this.ns.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});this.ns=null;}const s=this.s,p=player,k=this.keep;s.web.reset();s.hw.fill(0);SP.mis=[];SP.bolts=[];s.tur[0].yaw=0;s.tur[0].pitch=.03;if(k){p.pos.copy(k.p);p.q.copy(k.q);p.th=k.th;p.vel.copy(k.v);p.wall.L=[];p.wake.pts=[];p.place();}},
   paceB(){const t=this.t,M=this.M,o=t-M.hit[0]-M.pov[1];if(o>-.55&&o<-.02)return .45;if(this.S7===undefined||t<M.go)return 1;const D=this.dist(t),d=this.S7-D,e=this.S8-D;return d<150&&d>-120?.085:e<150&&e>-130?.13:1;},
@@ -57699,7 +57723,7 @@ function hornGeo(){if(PGEO)return PGEO;const Y=(r,R,h,n=12,o=false)=>new THREE.C
 const RACK=[3.46,.6,1];
 // 飛行機をまとめて描く。図鑑・ムービー・戦いで共通
 class PlaneSet extends AirSet{
-  constructor(par,n=40){const H=hornGeo(),hm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4,side:THREE.DoubleSide}),dm=new THREE.MeshBasicMaterial({color:0x4a4038,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});patchFog(hm);
+  constructor(par,n=40){const H=hornGeo(),hm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4,side:THREE.DoubleSide}),dm=new THREE.MeshBasicMaterial({color:0x4a4038,transparent:true,opacity:.2,depthWrite:false,side:THREE.DoubleSide});patchFog(hm);HQ.air(hm);
     super(par,Object.fromEntries(['pu','ca','cu','cwr','cwl','ct','ppu','pca','pcu'].map(k=>[k,n]).concat([['sm',n*2]])),13,{rk:[mergeParts([-1,1].map(s=>[new THREE.BoxGeometry(.07,.2,1.1),0x6a7072,s*RACK[0],RACK[1]+.26,RACK[2]+.1])),hm,n],...Object.fromEntries(Object.keys(H).map(k=>[k,[H[k],hm,n]])),pd:[new THREE.CircleGeometry(1,28),dm,n*3]});this.hm=hm;this.dm=dm;for(const k of'abmr')this[k]=new THREE.Matrix4();}
   // ms=抱えている誘導弾の数(パップ) M=機体の行列 fo=翼のたたみ ang=プロペラの角度 fast=速く回っている(残像を出す) tl=尾を下ろしている度合い(車輪を支点に) nt=魚雷を放った後
   add(k,M,fo,ang,fast,tl=0,nt=false,ms=2){const{a,b,m,r}=this,A=AIR[k],w=A.wheel,p=A.prop;this.at(M);m.copy(M);if(tl>0)m.multiply(a.makeTranslation(...w)).multiply(a.makeRotationX(-A.pitch*tl)).multiply(a.makeTranslation(-w[0],-w[1],-w[2]));
@@ -57714,7 +57738,7 @@ class RFur extends RBoss{
     this.mb=[new Beam(scene,this.pc.main,26),new Beam(scene,[6,3,1.6],11)];this.ln=new Beam(scene,[7,1.1,.5],3.4);this.pb=[...Array(12)].map(()=>new Beam(scene,[6,1.2,.7],.8));this.beams=[...this.mb,this.ln,...this.pb];
     Object.assign(this,{gT:4.5,mT:9,lT:1.2,sT:4,sk:0,dkT:0,pl:[],bb:[],deb:[],stacks:[V3(2.4,24.6,1.5),V3(2.4,24.6,-1.5)],P:V3(),gw:0,vv:300});
     this.ps=new PlaneSet(scene);this.fmm=new THREE.MeshBasicMaterial({color:new THREE.Color(9,3.4,1),transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});this.fmi=new THREE.InstancedMesh(flameGeo(),this.fmm,480);this.fmi.count=0;this.fmi.frustumCulled=false;scene.add(this.fmi);this.o3=new THREE.Object3D();}
-  build(sc){R.localClippingEnabled=true;const b={};Bship.model.call(b,sc,'furb');Bship.model.call(this,sc,'fura');for(const l of b.lod)this.g.add(l.G);sc.remove(b.g);this.matB=b.mat;patchFog(b.mat,{uBurn:this.burn});this.lodA=this.lod;this.lodB=b.lod;for(const l of this.lodB)l.G.visible=false;
+  build(sc){R.localClippingEnabled=true;const b={};Bship.model.call(b,sc,'furb');Bship.model.call(this,sc,'fura');for(const l of b.lod)this.g.add(l.G);sc.remove(b.g);this.matB=b.mat;b.mat.userData.inv=this.hqi;this.mat.addEventListener('dispose',()=>b.mat.dispose());patchFog(b.mat,{uBurn:this.burn});this.lodA=this.lod;this.lodB=b.lod;for(const l of this.lodB)l.G.visible=false;
     // 改装の境目。艦尾から艦首へ動き、通った所から1918年型に替わる
     this.cpA=new THREE.Plane(V3(1,0,0),1e6);this.cpB=new THREE.Plane(V3(1,0,0),1e6);this.mat.clippingPlanes=[this.cpA];this.matB.clippingPlanes=[this.cpB];
     this.vls=[];for(let i=0;i<4;i++)for(const z of[-5.5,5.5])this.vls.push(V3(-6-i*1.4,12.4,z));this.tops=[-47,-29.4,-8.8,11.7,28.2].map(x=>V3(x,8,12.5));}
@@ -57788,7 +57812,7 @@ class RFur extends RBoss{
   // ---- 壊れる所: 巨砲と発艦甲板
   part(a,p,kind){const l=this.L(p),T=this.tur[0];if(kind=='sm6')return a;if(T&&!T.dead&&Math.hypot(l.x-T.c.x,(l.z-T.c.z)*.6)<(kind=='main'?22:14)){T.hp-=a;this.gH=.3;if(T.hp<=0){this.blow(T);GAME.big('18インチ砲、破壊','残るは飛行機だけだ','#ffcf6a');SND.bell();return a+this.hmax*.06;}return a*.6;}
     if(this.dkT<=0&&l.x>38&&l.y>4){this.dkh-=a;this.dH=.3;if(this.dkh<=0){this.dkT=this.C.dk.off;for(let i=0;i<5;i++)PENDING.push({t:i*.14,f:()=>fx.boom(this.W(V3(rand(45,110),13,rand(-6,6))))});for(const m of this.pl)if(m.st=='roll')m.hp=0;SND.crack(this.pos);SND.bell();GAME.big('発艦甲板、大破','しばらく飛行機を出せない','#ffcf6a');}return a*.85;}return a;}
-  blow(T){T.dead=true;T.hp=0;const c=V3(T.c.x,T.c.y+2,T.c.z),w=this.W(c),G=new THREE.Group(),o=this.lod[1];fx.boom(w);SND.kill(w,false);SND.crack(w);GAME.shake=Math.max(GAME.shake,1);G.position.copy(w);G.quaternion.copy(this.q);scene.add(G);const M=this.mat.clone();M.clippingPlanes=null;patchFog(M);for(const m of[o.t[0],o.g[0]]){const n=m.clone();n.material=M;n.position.sub(c);G.add(n);}for(const l of this.lodA)l.t[0].visible=l.g[0].visible=false;
+  blow(T){T.dead=true;T.hp=0;const c=V3(T.c.x,T.c.y+2,T.c.z),w=this.W(c),G=new THREE.Group(),o=this.lod[1];fx.boom(w);SND.kill(w,false);SND.crack(w);GAME.shake=Math.max(GAME.shake,1);G.position.copy(w);G.quaternion.copy(this.q);scene.add(G);const M=this.mat.clone();M.clippingPlanes=null;patchFog(M);HQ.use(M,'off');for(const m of[o.t[0],o.g[0]]){const n=m.clone();n.material=M;n.position.sub(c);G.add(n);}for(const l of this.lodA)l.t[0].visible=l.g[0].visible=false;
     this.deb.push({G,M,v:V3(this.vel.x*.8+gauss()*12,rand(52,66),this.vel.z*.8+gauss()*12),a:V3(gauss(),gauss()*.4,gauss()).normalize(),w:rand(2,4)});}
   debris(dt){for(const e of this.deb){e.v.y-=22*dt;e.G.position.addScaledVector(e.v,dt);e.G.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(e.a,e.w*dt));const p=e.G.position;if(Math.random()<dt*30)FX.add(p.x,p.y,p.z,e.v.x*.5,e.v.y*.5,e.v.z*.5,{l:rand(.8,1.8),s0:5,s1:rand(12,20),c:[2.4,.8,.2],c2:[.14,.13,.13],a:.6,glow:.5});if(p.y<-5){e.end=1;scene.remove(e.G);e.M.dispose();for(let i=0;i<3;i++)fx.splash(p.x+gauss()*6,p.z+gauss()*6,true);SND.splash(p,true);}}this.deb=this.deb.filter(e=>!e.end);
     this.gH=Math.max(0,(this.gH||0)-dt);this.dH=Math.max(0,(this.dH||0)-dt);if(this.dkT>0&&this.alive&&Math.random()<dt*16)fx.fire(this.W(V3(rand(45,105),13,rand(-6,6))),1.8);}
